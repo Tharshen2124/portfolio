@@ -52,7 +52,15 @@ export function graph(...nodes: JsonLd[]): JsonLd {
 	return { '@context': 'https://schema.org', '@graph': nodes };
 }
 
-/** Square avatar used for og:image and the Person schema. */
+/** The link-preview card: src/pages/[card].astro, rendered by `npm run og-image`. */
+export const previewImage = {
+	url: absoluteUrl('/og-image.jpg'),
+	width: 1200,
+	height: 630,
+	alt: `${site.name}: “It’s alright, everyone is at their own pace. Together, we will all still end up at the finish line.”`,
+};
+
+/** Square avatar used for the Person schema. */
 export async function defaultImage() {
 	const image = await getImage({ src: avatar, width: 400, height: 400, format: 'jpg' });
 	return { url: absoluteUrl(image.src), width: 400, height: 400, alt: `Portrait of ${site.name}` };
