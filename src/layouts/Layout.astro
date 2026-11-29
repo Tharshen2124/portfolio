@@ -66,6 +66,25 @@ const used = new Set(Array.from(page.matchAll(/href="#((?:orn|emb)-[\w-]+)"/g), 
 		...(menu.hasAttribute('data-keys') ? document.querySelectorAll<HTMLElement>('.back [data-item]') : []),
 	];
 
+	// Whether the mouse itself moved. When the page scrolls under a still cursor,
+	// the browser fires pointer events at whatever row is now beneath it; those
+	// mustn't take the selection from the arrow keys.
+	let pointerX = NaN;
+	let pointerY = NaN;
+	let pointerMoved = false;
+	document.addEventListener(
+		'pointermove',
+		(event) => {
+			pointerMoved = event.clientX !== pointerX || event.clientY !== pointerY;
+			pointerX = event.clientX;
+			pointerY = event.clientY;
+		},
+		{ capture: true, passive: true },
+	);
+
+	// Each menu's select, so the arrow keys can choose an item even when it already has focus.
+	const selectors = new WeakMap<HTMLElement, (item: HTMLElement) => void>();
+
 	// Each screen is swapped in by the ClientRouter, so its menus are set up on every page load.
 	document.addEventListener('astro:page-load', () => {
 		for (const menu of document.querySelectorAll<HTMLElement>('[data-menu]')) {
@@ -75,9 +94,10 @@ const used = new Set(Array.from(page.matchAll(/href="#((?:orn|emb)-[\w-]+)"/g), 
 				for (const other of items) other.toggleAttribute('data-selected', other === item);
 				menu.dispatchEvent(new CustomEvent('menuselect', { detail: item }));
 			};
+			selectors.set(menu, select);
 			for (const item of items) {
-				item.addEventListener('pointerenter', (event) => {
-					if (event.pointerType === 'mouse') select(item);
+				item.addEventListener('pointermove', (event) => {
+					if (event.pointerType === 'mouse' && pointerMoved) select(item);
 				});
 				item.addEventListener('focusin', () => select(item));
 			}
@@ -102,6 +122,7 @@ const used = new Set(Array.from(page.matchAll(/href="#((?:orn|emb)-[\w-]+)"/g), 
 			const step = event.key === 'ArrowDown' ? 1 : -1;
 			const next = items[(current + step + items.length) % items.length];
 			(linkOf(next) ?? next).focus();
+			selectors.get(menu!)?.(next);
 			event.preventDefault();
 		} else if (event.key === 'Enter' && target === document.body && current >= 0) {
 			linkOf(items[current])?.click();
