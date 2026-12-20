@@ -33,7 +33,8 @@ const {
 	canonicalPath,
 	themeColor,
 } = Astro.props;
-const pageTitle = title ? `${title} | ${site.title}` : site.title;
+// The home page names what the site is; every other page leads with its own title.
+const pageTitle = title ? `${title} | ${site.title}` : `${site.title}: DevOps and SRE portfolio`;
 const canonicalURL = absoluteUrl(canonicalPath ?? pagePath(Astro.url));
 ---
 
@@ -47,7 +48,13 @@ const canonicalURL = absoluteUrl(canonicalPath ?? pagePath(Astro.url));
 <title>{pageTitle}</title>
 <meta name="description" content={description} />
 <meta name="author" content={site.name} />
-{noindex && <meta name="robots" content="noindex" />}
+{
+	noindex ? (
+		<meta name="robots" content="noindex" />
+	) : (
+		<meta name="robots" content="index, follow, max-image-preview:large" />
+	)
+}
 <link rel="canonical" href={canonicalURL} />
 {
 	typeof themeColor === 'string' ? (

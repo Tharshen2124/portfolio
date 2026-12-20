@@ -1,0 +1,35 @@
+---
+/**
+ * A link followed by an arrow. Links to other sites open in a new tab and
+ * point up and right; links on this site point right.
+ *
+ * - default: stands on its own line ("Read the write-up"), 44px tall.
+ * - `inline`: a title or list item that is itself the link ("President").
+ */
+interface Props {
+	href: string;
+	inline?: boolean;
+	/** Words only screen readers hear, to tell repeated labels apart. */
+	context?: string;
+	class?: string;
+}
+
+const { href, inline = false, context, class: className } = Astro.props;
+const external = /^https?:\/\//.test(href);
+---
+
+<a
+	class:list={[inline ? 'title-link' : 'link', className]}
+	href={href}
+	{...external && { target: '_blank', rel: 'noopener' }}
+><span class="link-label"><slot />{context && <span class="visually-hidden"> {context}</span>}</span>{'\u2060'}{
+		external ? (
+			<svg class="link-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+				<path d="M3 9 9 3M4.25 3H9v4.75" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+			</svg>
+		) : (
+			<svg class="link-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+				<path d="M1.5 6h8.5M6.75 2.75 10 6 6.75 9.25" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+			</svg>
+		)
+	}{external && <span class="visually-hidden"> (opens in a new tab)</span>}</a>

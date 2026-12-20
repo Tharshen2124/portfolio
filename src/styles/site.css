@@ -1,9 +1,37 @@
-/* The site's base: tokens and a light reset. */
+/*
+ * The site's base: tokens, a light reset, and the few patterns every page
+ * shares (the page width, section rows, entries, links, prose, print).
+ *
+ * Type: Boska (--font-heading) for headings, Switzer (--font-body) for
+ * everything else. Both come from Fontshare through Astro's fonts API.
+ */
 
 :root {
 	--bg: #fcfbfa;
 	--ink: #17141d;
-	--gutter: clamp(1rem, 4vw, 3rem);
+	/* Secondary text that is still read: the hero's sub-line. 11:1 on --bg. */
+	--ink-soft: #3d3842;
+	/* Dates, places and other meta only. 5.5:1 on --bg. */
+	--muted: #6a6560;
+	--line: #e4ded8;
+	/* A copper from the figure's skin. Links on hover, focus, the one button. 5.4:1 on --bg. */
+	--accent: #9a5530;
+	--accent-ink: #fffaf6;
+
+	--gutter: clamp(1.25rem, 4vw, 3rem);
+	--wrap: 72rem;
+	--header-h: 4rem;
+	/* The date column of every entry, and the label column of every list. */
+	--when: 10.5rem;
+
+	--text-meta: 0.9375rem;
+	--text-body: 1.0625rem;
+	--text-lead: clamp(1.125rem, 1.03rem + 0.4vw, 1.3125rem);
+	--text-h3: 1.1875rem;
+	--text-h2: clamp(2.125rem, 1.6rem + 1.8vw, 3.25rem);
+
+	--ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
 	color-scheme: light;
 }
 
@@ -16,13 +44,18 @@
 html {
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
+	/* Anchor jumps stop below the fixed header. */
+	scroll-padding-top: calc(var(--header-h) + 1.5rem);
 }
 
 body {
 	margin: 0;
 	background: var(--bg);
 	color: var(--ink);
-	font-family: var(--font-display), system-ui, sans-serif;
+	font-family: var(--font-body), system-ui, sans-serif;
+	font-size: var(--text-body);
+	line-height: 1.6;
+	font-kerning: normal;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 }
@@ -30,11 +63,486 @@ body {
 h1,
 h2,
 h3,
-p {
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
 	margin: 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+	text-wrap: balance;
+}
+
+p,
+li,
+dd {
+	text-wrap: pretty;
+}
+
+img,
+svg {
+	display: block;
+	max-width: 100%;
+}
+
+img {
+	height: auto;
+}
+
+a {
+	color: inherit;
+}
+
+strong {
+	font-weight: 600;
 }
 
 ::selection {
 	background: #ffd9c7;
 	color: var(--ink);
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+	border-radius: 2px;
+}
+
+/* --- Helpers ---------------------------------------------------------------- */
+
+.wrap {
+	width: min(100% - 2 * var(--gutter), var(--wrap));
+	margin-inline: auto;
+}
+
+.visually-hidden {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+.skip-link {
+	position: fixed;
+	top: 0.75rem;
+	left: 0.75rem;
+	z-index: 100;
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 1rem;
+	border-radius: 6px;
+	background: var(--ink);
+	color: var(--bg);
+	font-weight: 500;
+	text-decoration: none;
+	transform: translateY(calc(-100% - 1rem));
+}
+
+.skip-link:focus-visible {
+	transform: none;
+}
+
+/* --- Links ------------------------------------------------------------------ */
+
+/* Links inside sentences: always underlined, so they read as links at rest. */
+.prose a,
+.inline-link {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+	text-underline-offset: 0.22em;
+	transition:
+		color 0.2s ease,
+		text-decoration-color 0.2s ease;
+}
+
+.prose a:hover,
+.inline-link:hover {
+	color: var(--accent);
+	text-decoration-color: currentColor;
+}
+
+/* Links that stand alone ("Read the write-up"): an arrow, and an underline that draws in on hover. */
+.link {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4em;
+	min-height: 44px;
+	color: var(--ink);
+	font-weight: 500;
+	text-decoration: none;
+	transition: color 0.2s ease;
+}
+
+.link-label {
+	background: linear-gradient(currentColor, currentColor) left bottom / 0% 1px no-repeat;
+	padding-bottom: 0.06em;
+	transition: background-size 0.35s var(--ease);
+}
+
+.link-arrow {
+	flex: none;
+	width: 0.75em;
+	height: 0.75em;
+	transition: transform 0.25s var(--ease);
+}
+
+.link:hover {
+	color: var(--accent);
+}
+
+.link:hover .link-label {
+	background-size: 100% 1px;
+}
+
+.link:hover .link-arrow {
+	transform: translateX(2px);
+}
+
+.link[target='_blank']:hover .link-arrow {
+	transform: translate(1.5px, -1.5px);
+}
+
+.link:active .link-arrow {
+	transform: none;
+}
+
+/*
+ * A title or list item that is itself the link: plain text and a small arrow
+ * at rest, the same drawn underline on hover. Its padding makes the tap area
+ * 44px tall without moving the line.
+ */
+.title-link {
+	padding-block: 0.75rem;
+	color: inherit;
+	text-decoration: none;
+	transition: color 0.2s ease;
+}
+
+.title-link .link-label {
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+.title-link .link-arrow {
+	display: inline-block;
+	width: 0.62em;
+	height: 0.62em;
+	margin-left: 0.35em;
+	vertical-align: 0.02em;
+	color: var(--muted);
+}
+
+.title-link:hover {
+	color: var(--accent);
+}
+
+.title-link:hover .link-label {
+	background-size: 100% 1px;
+}
+
+.title-link:hover .link-arrow {
+	color: currentColor;
+	transform: translateX(2px);
+}
+
+.title-link[target='_blank']:hover .link-arrow {
+	transform: translate(1.5px, -1.5px);
+}
+
+/* The page's one filled button: messaging on LinkedIn. */
+.button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5em;
+	min-height: 48px;
+	padding: 0 1.5rem;
+	border-radius: 999px;
+	background: var(--ink);
+	color: var(--bg);
+	font-weight: 500;
+	text-decoration: none;
+	transition:
+		background-color 0.2s ease,
+		transform 0.15s ease;
+}
+
+.button:hover {
+	background: var(--accent);
+	transform: translateY(-1px);
+}
+
+.button:active {
+	transform: translateY(1px) scale(0.98);
+}
+
+.button .link-arrow {
+	width: 0.8em;
+	height: 0.8em;
+}
+
+/* --- Sections: the title in a left column, the content on the right -------- */
+
+.section {
+	padding-block: clamp(3.5rem, 8vw, 6.5rem);
+	border-top: 1px solid var(--line);
+}
+
+.section-grid {
+	display: grid;
+	gap: 1.75rem;
+}
+
+.section-title {
+	font-family: var(--font-heading), Georgia, serif;
+	font-size: var(--text-h2);
+	font-weight: 500;
+	line-height: 1.05;
+	letter-spacing: -0.015em;
+}
+
+@media (min-width: 60rem) {
+	.section-grid {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+		column-gap: 3rem;
+	}
+}
+
+.section-body > * + * {
+	margin-top: 3rem;
+}
+
+/* A heading inside a section that holds two lists (Awards, Certificates). */
+.sub-title {
+	margin-bottom: 1.25rem;
+	font-size: var(--text-h3);
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+/* --- Entries: a date on the left, what happened on the right --------------- */
+
+.entries {
+	display: grid;
+	gap: 2.75rem;
+	padding: 0;
+	list-style: none;
+}
+
+.entries--compact {
+	gap: 1rem;
+}
+
+.entry {
+	display: grid;
+	gap: 0.3rem;
+}
+
+@media (min-width: 40rem) {
+	.entry {
+		grid-template-columns: var(--when) minmax(0, 1fr);
+		column-gap: 2rem;
+	}
+}
+
+.entry-when {
+	color: var(--muted);
+	font-size: var(--text-meta);
+	font-variant-numeric: tabular-nums;
+	line-height: 1.6;
+}
+
+@media (min-width: 40rem) {
+	.entry-when {
+		/* Sits on the title's first line. */
+		padding-top: 0.15rem;
+	}
+
+	.entries--compact .entry-when {
+		padding-top: 0.1rem;
+	}
+}
+
+.entry-title {
+	font-size: var(--text-h3);
+	font-weight: 600;
+	line-height: 1.35;
+	letter-spacing: -0.005em;
+}
+
+.entry-sub {
+	margin-top: 0.15rem;
+	color: var(--muted);
+	font-size: var(--text-meta);
+}
+
+.entry-text {
+	max-width: 62ch;
+	margin-top: 0.6rem;
+}
+
+.entries--compact .entry-text {
+	margin-top: 0;
+}
+
+/* Bullets hang in the margin, so the text keeps the column's left edge. */
+.entry-points {
+	display: grid;
+	gap: 0.45rem;
+	max-width: 62ch;
+	margin-top: 0.75rem;
+	padding-left: 0;
+	list-style-position: outside;
+}
+
+.entry-points li::marker {
+	color: var(--muted);
+}
+
+.entry-tags {
+	max-width: 62ch;
+	margin-top: 0.8rem;
+	color: var(--muted);
+	font-size: var(--text-meta);
+}
+
+.entry-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1.75rem;
+	margin-top: 0.35rem;
+}
+
+/* Links in a compact list grow their tap area without changing the line. */
+.list-link {
+	padding-block: 0.65rem;
+}
+
+/* --- Label and value rows (skills, facts) ---------------------------------- */
+
+.rows {
+	display: grid;
+	gap: 1rem;
+}
+
+.rows > div {
+	display: grid;
+	gap: 0.15rem;
+}
+
+@media (min-width: 40rem) {
+	.rows > div {
+		grid-template-columns: var(--when) minmax(0, 1fr);
+		column-gap: 2rem;
+	}
+}
+
+.rows dt {
+	color: var(--muted);
+	font-size: var(--text-meta);
+	line-height: 1.75;
+}
+
+/* --- Long-form text: the write-ups ------------------------------------------ */
+
+.prose {
+	max-width: 65ch;
+	font-size: 1.125rem;
+	line-height: 1.7;
+}
+
+.prose > * + * {
+	margin-top: 1.15em;
+}
+
+.prose h2 {
+	margin-top: 2.25em;
+	font-family: var(--font-heading), Georgia, serif;
+	font-size: clamp(1.625rem, 1.4rem + 0.8vw, 2rem);
+	font-weight: 500;
+	line-height: 1.15;
+	letter-spacing: -0.01em;
+}
+
+.prose h2 + * {
+	margin-top: 0.75em;
+}
+
+.prose ul,
+.prose ol {
+	padding-left: 1.25em;
+}
+
+.prose li + li {
+	margin-top: 0.45em;
+}
+
+.prose li::marker {
+	color: var(--muted);
+}
+
+/* --- Print: the home page prints as a plain CV ------------------------------ */
+
+@media print {
+	:root {
+		--text-body: 10.5pt;
+		--text-meta: 9.5pt;
+		--text-h3: 11pt;
+		--text-h2: 16pt;
+		--when: 7.5rem;
+	}
+
+	body {
+		background: #fff;
+	}
+
+	.skip-link,
+	.site-header,
+	.site-footer,
+	.no-print {
+		display: none !important;
+	}
+
+	.wrap {
+		width: 100%;
+	}
+
+	.section {
+		padding-block: 1rem;
+		border-top-color: #ccc;
+	}
+
+	.section-grid {
+		grid-template-columns: 9rem minmax(0, 1fr);
+		column-gap: 1.5rem;
+	}
+
+	.entry,
+	.rows > div {
+		grid-template-columns: var(--when) minmax(0, 1fr);
+		column-gap: 1rem;
+		break-inside: avoid;
+	}
+
+	.entries {
+		gap: 1rem;
+	}
+
+	.link {
+		min-height: 0;
+	}
 }

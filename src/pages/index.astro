@@ -1,22 +1,446 @@
 ---
+import { Image } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import Hero from '../components/hero/Hero.astro';
+import Section from '../components/Section.astro';
+import DateRange from '../components/DateRange.astro';
+import ArrowLink from '../components/ArrowLink.astro';
 import { site } from '../data/site';
-import { defaultImage, graph, personSchema } from '../lib/seo';
+import { awards, certificates, education, skills } from '../data/resume';
+import { experienceHref, getExperience, groupByOrganization } from '../lib/experience';
+import { getRecentProjects } from '../lib/projects';
+import { getSubstackFeed } from '../lib/substack';
+import { formatMonth } from '../lib/format';
+import { defaultImage, graph, personId, personSchema, websiteId, websiteSchema } from '../lib/seo';
+import portrait from '../assets/tharshen-avatar.jpg';
 
-const description =
-	'Computer Science student at Multimedia University aiming for DevOps and SRE roles, writing about observability. Ex-intern at iFAST Global Hub AI and MoneyLion.';
-const jsonLd = graph({
-	'@type': 'ProfilePage',
-	url: site.url,
-	name: site.title,
-	description,
-	mainEntity: personSchema((await defaultImage()).url),
-});
+const experience = await getExperience();
+const work = experience.filter(({ data }) => data.category === 'work');
+const volunteerGroups = groupByOrganization(experience.filter(({ data }) => data.category === 'volunteer'));
+const leadership = volunteerGroups.filter((group) => group.featured);
+const otherVolunteering = volunteerGroups
+	.filter((group) => !group.featured)
+	.flatMap((group) => group.roles)
+	.sort((a, b) => b.data.startDate.getTime() - a.data.startDate.getTime());
+
+const datedCertificates = [...certificates].sort((a, b) => Number(!a.date) - Number(!b.date));
+const projects = await getRecentProjects();
+const { posts } = await getSubstackFeed();
+const degree = education[0];
+const month = (date: Date) => date.toISOString().slice(0, 7);
+const dotted = (parts: (string | undefined)[]) =>
+	parts.filter(Boolean).join(' · ').replaceAll(' · ', '\u00a0· ');
+
+const description = site.description;
+const jsonLd = graph(
+	websiteSchema(),
+	{
+		'@type': 'ProfilePage',
+		'@id': `${site.url}/#profile`,
+		url: site.url,
+		name: `${site.title}: DevOps and SRE portfolio`,
+		description,
+		inLanguage: 'en',
+		isPartOf: { '@id': websiteId },
+		mainEntity: { '@id': personId },
+	},
+	personSchema((await defaultImage()).url),
+	...projects.map(({ data }) => ({
+		'@type': 'SoftwareSourceCode',
+		name: data.name,
+		description: data.summary,
+		codeRepository: data.repo,
+		...(data.site && { url: data.site }),
+		keywords: data.stack.join(', '),
+		dateCreated: month(data.startDate),
+		author: { '@id': personId },
+	})),
+);
 ---
 
 <SiteLayout description={description} type="profile" jsonLd={jsonLd}>
-	<main>
+	<main id="main">
 		<Hero />
+
+		<Section id="about" title="About">
+			<div class="about">
+				<Image
+					class="portrait"
+					src={portrait}
+					alt={`Portrait of ${site.name}`}
+					width={112}
+					height={112}
+					densities={[1, 2]}
+					fit="cover"
+				/>
+				<p class="about-text">
+					I’m a Computer Science student at {site.university.name}, working towards DevOps and site
+					reliability engineering. I’ve interned as a web engineer at <a
+						class="inline-link"
+						href="/experience/moneylion">MoneyLion</a
+					> and as a full stack engineer at <a class="inline-link" href="/experience/ifast-global-hub-ai"
+						>iFAST Global Hub AI</a
+					>. These days I’m learning observability and Kubernetes through my own projects, and I write about
+					what I learn. At university I led <a class="inline-link" href="/experience/it-society-president"
+						>IT Society</a
+					> and <a class="inline-link" href="/experience/hackerspace-mmu-president">Hackerspace MMU</a> as
+					President, and directed <a class="inline-link" href="/experience/barcamp-cyberjaya-2024"
+						>BarCamp Cyberjaya 2024</a
+					>.
+				</p>
+			</div>
+			<dl class="rows">
+				<div>
+					<dt>Full name</dt>
+					<dd>{site.name}</dd>
+				</div>
+				<div>
+					<dt>Looking for</dt>
+					<dd>{site.seeking[0].toUpperCase() + site.seeking.slice(1)}</dd>
+				</div>
+				<div>
+					<dt>Location</dt>
+					<dd>
+						{site.location.region}, {site.location.country}, open to {site.location.workModes} work
+					</dd>
+				</div>
+				<div>
+					<dt>Education</dt>
+					<dd>{degree.degree}, {degree.school}, {degree.grade}</dd>
+				</div>
+			</dl>
+		</Section>
+
+		<Section id="experience" title="Experience">
+			<ol class="entries">
+				{
+					work.map((entry) => {
+						const { role, organization, location, startDate, endDate, summary, highlights, skills } =
+							entry.data;
+						const href = experienceHref(entry);
+						return (
+							<li class="entry">
+								<p class="entry-when">
+									<DateRange start={startDate} end={endDate} />
+								</p>
+								<div class="entry-body">
+									<h3 class="entry-title">
+										{href ? (
+											<ArrowLink href={href} inline context={`at ${organization}`}>
+												{role}
+											</ArrowLink>
+										) : (
+											role
+										)}
+									</h3>
+									<p class="entry-sub">{dotted([organization, location])}</p>
+									{highlights.length > 0 ? (
+										<ul class="entry-points">
+											{highlights.map((point) => (
+												<li>{point}</li>
+											))}
+										</ul>
+									) : (
+										<p class="entry-text">{summary}</p>
+									)}
+									<p class="entry-tags">{skills.join(', ')}</p>
+								</div>
+							</li>
+						);
+					})
+				}
+			</ol>
+		</Section>
+
+		<Section id="projects" title="Projects">
+			<ol class="entries">
+				{
+					projects.map(({ data }) => (
+						<li class="entry">
+							<p class="entry-when">
+								<time datetime={month(data.startDate)}>{formatMonth(data.startDate)}</time>
+							</p>
+							<div class="entry-body">
+								<h3 class="entry-title">{data.name}</h3>
+								<p class="entry-text">{data.summary}</p>
+								<p class="entry-tags">{data.stack.join(', ')}</p>
+								<p class="entry-links">
+									<ArrowLink href={data.repo} context={`of ${data.name}`}>
+										See the code
+									</ArrowLink>
+									{data.site && (
+										<ArrowLink href={data.site} context={`of ${data.name}`}>
+											Open the live site
+										</ArrowLink>
+									)}
+									{data.writeup && (
+										<ArrowLink href={data.writeup} context={`about ${data.name}`}>
+											Read the write-up
+										</ArrowLink>
+									)}
+								</p>
+							</div>
+						</li>
+					))
+				}
+			</ol>
+		</Section>
+
+		<Section id="leadership" title="Leadership">
+			{
+				leadership.map((group) => (
+					<div class="group">
+						<h3 class="sub-title">{group.organization}</h3>
+						<ol class="entries entries--group">
+							{group.roles.map((entry) => {
+								const { role, organization, startDate, endDate, summary } = entry.data;
+								const href = experienceHref(entry);
+								return (
+									<li class="entry">
+										<p class="entry-when">
+											<DateRange start={startDate} end={endDate} />
+										</p>
+										<div class="entry-body">
+											<h4 class="entry-title">
+												{href ? (
+													<ArrowLink href={href} inline context={`at ${organization}`}>
+														{role}
+													</ArrowLink>
+												) : (
+													role
+												)}
+											</h4>
+											<p class="entry-text">{summary}</p>
+										</div>
+									</li>
+								);
+							})}
+						</ol>
+					</div>
+				))
+			}
+			<div class="group">
+				<h3 class="sub-title">Other volunteering</h3>
+				<ul class="entries entries--compact">
+					{
+						otherVolunteering.map((entry) => {
+							const { role, organization, startDate, endDate } = entry.data;
+							const href = experienceHref(entry);
+							return (
+								<li class="entry">
+									<p class="entry-when">
+										<DateRange start={startDate} end={endDate} />
+									</p>
+									<p class="entry-text">
+										{href ? (
+											<ArrowLink href={href} inline>
+												{role}, {organization}
+											</ArrowLink>
+										) : (
+											<>
+												{role}, {organization}
+											</>
+										)}
+									</p>
+								</li>
+							);
+						})
+					}
+				</ul>
+			</div>
+		</Section>
+
+		<Section id="education" title="Education">
+			<ol class="entries">
+				{
+					education.map(({ degree, school, startDate, endDate, grade }) => (
+						<li class="entry">
+							<p class="entry-when">
+								<DateRange start={startDate} end={endDate} />
+							</p>
+							<div class="entry-body">
+								<h3 class="entry-title">{degree}</h3>
+								<p class="entry-text">
+									{school}, {grade}
+								</p>
+							</div>
+						</li>
+					))
+				}
+			</ol>
+		</Section>
+
+		<Section id="skills" title="Skills">
+			<dl class="rows">
+				{
+					skills.map(({ group, items }) => (
+						<div>
+							<dt>{group}</dt>
+							<dd>{items.join(', ')}</dd>
+						</div>
+					))
+				}
+			</dl>
+		</Section>
+
+		<Section id="awards" title="Awards and certificates">
+			<div>
+				<h3 class="sub-title">Awards</h3>
+				<ul class="entries entries--compact">
+					{
+						awards.map(({ title, from, year, link }) => (
+							<li class="entry">
+								<p class="entry-when">{year}</p>
+								<p class="entry-text">
+									{link ? (
+										<ArrowLink href={link.url} inline context={`(${link.label})`}>
+											<strong>{title}</strong>, {from}
+										</ArrowLink>
+									) : (
+										<>
+											<strong>{title}</strong>, {from}
+										</>
+									)}
+								</p>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+			<div>
+				<h3 class="sub-title">Certificates</h3>
+				<ul class="entries entries--compact">
+					{
+						datedCertificates.map(({ name, issuer, date, url }) => (
+							<li class="entry">
+								<p class="entry-when">
+									{date && <time datetime={month(date)}>{formatMonth(date)}</time>}
+								</p>
+								<p class="entry-text">
+									<ArrowLink href={url} inline>
+										{name}, {issuer}
+									</ArrowLink>
+								</p>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+		</Section>
+
+		<Section id="writing" title="Writing">
+			{
+				posts.length > 0 && (
+					<ol class="entries">
+						{posts.map((post) => (
+							<li class="entry">
+								<p class="entry-when">
+									<time datetime={post.date.toISOString().slice(0, 10)}>{formatMonth(post.date)}</time>
+								</p>
+								<div class="entry-body">
+									<h3 class="entry-title">
+										<ArrowLink href={post.url} inline>
+											{post.title}
+										</ArrowLink>
+									</h3>
+									{post.description && <p class="entry-text">{post.description}</p>}
+								</div>
+							</li>
+						))}
+					</ol>
+				)
+			}
+			<p class="entry-links">
+				<ArrowLink href={site.substackUrl}>Subscribe on Substack</ArrowLink>
+			</p>
+		</Section>
+
+		<Section id="contact" title="Contact">
+			<p class="contact-text">
+				I’m looking for {site.seeking} in {site.location.region}, {site.location.workModes}. The quickest way
+				to reach me is a message on LinkedIn.
+			</p>
+			<p class="contact-action">
+				<a class="button" href={site.links.linkedin} target="_blank" rel="noopener">
+					Message me on LinkedIn
+					<svg class="link-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+						<path
+							d="M3 9 9 3M4.25 3H9v4.75"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.4"
+							stroke-linecap="round"
+							stroke-linejoin="round"></path>
+					</svg>
+					<span class="visually-hidden"> (opens in a new tab)</span>
+				</a>
+			</p>
+			<ul class="socials">
+				<li><ArrowLink href={site.links.github}>GitHub</ArrowLink></li>
+				<li><ArrowLink href={site.links.substack}>Substack</ArrowLink></li>
+				<li><ArrowLink href={site.links.x}>X</ArrowLink></li>
+				<li><ArrowLink href={site.links.rednote}>RedNote</ArrowLink></li>
+			</ul>
+		</Section>
 	</main>
 </SiteLayout>
+
+<style>
+	.about {
+		display: grid;
+		gap: 1.5rem;
+		align-items: start;
+	}
+
+	@media (min-width: 40rem) {
+		.about {
+			grid-template-columns: var(--when) minmax(0, 1fr);
+			column-gap: 2rem;
+		}
+	}
+
+	.portrait {
+		width: 7rem;
+		height: 7rem;
+		border-radius: 0.75rem;
+		object-fit: cover;
+		filter: grayscale(1);
+	}
+
+	.about-text {
+		max-width: 62ch;
+		font-size: var(--text-lead);
+		line-height: 1.55;
+	}
+
+	/* Roles at one organisation sit closer together than separate entries. */
+	.entries--group {
+		gap: 2rem;
+	}
+
+	.contact-text {
+		max-width: 52ch;
+		font-size: var(--text-lead);
+		line-height: 1.55;
+	}
+
+	/* Tighter than the 3rem between a section's blocks: these three read as one. */
+	.contact-action {
+		margin-top: 1.75rem;
+	}
+
+	.socials {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1.75rem;
+		margin-top: 1.25rem;
+		padding: 0;
+		list-style: none;
+	}
+
+	@media (max-width: 40rem) {
+		.button {
+			width: 100%;
+		}
+	}
+</style>

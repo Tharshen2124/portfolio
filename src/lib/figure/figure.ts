@@ -366,7 +366,7 @@ export function mountFigure(host: HTMLElement, stage: HTMLElement = host): () =>
 		u.uWink.value = w >= 0 && w <= 1 ? smoothstep(0, 0.25, w) * (1 - smoothstep(0.6, 1, w)) : 0;
 
 		renderer.render(scene, camera);
-		if (firstFrame) {
+		if (firstFrame && !failed) {
 			firstFrame = false;
 			host.dataset.state = 'ready';
 		}
@@ -377,6 +377,7 @@ export function mountFigure(host: HTMLElement, stage: HTMLElement = host): () =>
 	let raf = 0;
 	let running = false;
 	let onScreen = true;
+	let failed = false;
 	const loop = (now: number) => {
 		raf = requestAnimationFrame(loop);
 		tick(now);
@@ -412,6 +413,15 @@ export function mountFigure(host: HTMLElement, stage: HTMLElement = host): () =>
 		sync();
 	};
 	canvas.addEventListener('webglcontextlost', onLost);
+
+	// Three.js reports a shader that fails to compile or link here, during the
+	// first render; show the still picture rather than an empty glow.
+	renderer.debug.onShaderError = () => {
+		failed = true;
+		host.dataset.state = 'fallback';
+		onScreen = false;
+		sync();
+	};
 
 	frame();
 	sync();

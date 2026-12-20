@@ -7,6 +7,10 @@ startDate: 2024-03-01
 endDate: 2024-07-31
 location: Exchange TRX, Kuala Lumpur · Hybrid
 summary: Shipped features for MoneyLion's web app and design system, and researched Synthetic Monitoring and Core Web Vitals.
+highlights:
+  - Built features and components for MoneyLion's React web app and its design system.
+  - Researched Synthetic Monitoring and Core Web Vitals, and worked on the app's performance.
+  - Fixed bugs and upgraded packages in a Kanban team of engineers, designers and managers.
 skills: [React.js, Frontend Engineering, Web Performance, Design Systems, Kanban]
 links:
   - label: "Our Internship Journey at MoneyLion (IT Society blog)"
