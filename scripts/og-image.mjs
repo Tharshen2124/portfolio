@@ -3,7 +3,7 @@
 //
 // Drives headless Chrome over the DevTools protocol so it can ask for reduced
 // motion (the figure is drawn in place, with no rise), wait until the figure
-// has drawn, and hide Astro's dev toolbar before the shot.
+// has drawn, and hide the site header and Astro's dev toolbar before the shot.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -80,8 +80,15 @@ try {
 		state = await evaluate(`document.querySelector('[data-figure]')?.dataset.state`);
 	}
 	if (state !== 'ready') console.warn(`The figure is "${state}", not drawn in 3D; shooting it anyway.`);
+	// The card is the hero alone: no header bar, and the hero fills the frame.
+	// The figure re-frames itself when its host changes size.
+	await evaluate(`(() => {
+		const style = document.createElement('style');
+		style.textContent = '.site-header { display: none !important; } .hero { margin-top: 0 !important; min-height: 100svh !important; }';
+		document.head.append(style);
+	})()`);
 	await evaluate(`document.fonts.ready.then(() => document.querySelector('astro-dev-toolbar')?.remove())`);
-	await sleep(600);
+	await sleep(800);
 
 	const { data } = await send('Page.captureScreenshot', { format: 'jpeg', quality: 88 });
 	writeFileSync(out, Buffer.from(data, 'base64'));
