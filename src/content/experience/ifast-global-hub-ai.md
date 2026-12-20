@@ -7,6 +7,10 @@ startDate: 2025-07-21
 endDate: 2025-10-31
 location: Greater Kuala Lumpur · On-site
 summary: Built the iFAST Global Bank (IGB) Automation Testing System, with 150+ test cases and scheduled CI runs that alert engineers on Slack.
+highlights:
+  - Built the iFAST Global Bank (IGB) Automation Testing System as my own project, with 150+ test cases, including 45 debit card scenarios.
+  - Set up scheduled CI pipelines that alert engineers on Slack when a test fails.
+  - Structured the code around Domain-Driven Design and wrote the system's full documentation on Confluence.
 skills: [Spring Boot, FinTech, CI/CD, Domain-Driven Design, Confluence]
 links:
   - label: LinkedIn post

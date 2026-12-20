@@ -18,6 +18,8 @@ const experience = defineCollection({
 		location: z.string().optional(),
 		/** Also the page's meta description, so kept within 160 characters. */
 		summary: z.string().max(160),
+		/** Two or three one-line results, listed under the role on the home page. */
+		highlights: z.array(z.string()).default([]),
 		skills: z.array(z.string()).default([]),
 		links: z.array(z.object({ label: z.string(), url: z.url() })).default([]),
 	}),

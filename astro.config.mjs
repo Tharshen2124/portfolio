@@ -18,15 +18,24 @@ export default defineConfig({
 		// on its own, after the page has drawn, and only where WebGL can run.
 		build: { chunkSizeWarningLimit: 600 },
 	},
+	// A pair from Fontshare (fontshare.com/pairs): Boska Medium for headings over
+	// Switzer Regular for text. Both are variable, so each style is one file.
 	fonts: [
 		{
-			// The site's face: the hero's title and everything after it.
-			provider: fontProviders.fontsource(),
-			name: 'Geist',
-			cssVariable: '--font-display',
-			weights: ['100 900'],
+			provider: fontProviders.fontshare(),
+			name: 'Boska',
+			cssVariable: '--font-heading',
+			weights: ['200 900'],
 			styles: ['normal'],
-			subsets: ['latin'],
+			fallbacks: ['Georgia', 'serif'],
+		},
+		{
+			provider: fontProviders.fontshare(),
+			name: 'Switzer',
+			cssVariable: '--font-body',
+			weights: ['100 900'],
+			// Italic only downloads where a write-up sets something in italics.
+			styles: ['normal', 'italic'],
 			fallbacks: ['system-ui', 'sans-serif'],
 		},
 	],

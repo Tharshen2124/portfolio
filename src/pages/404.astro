@@ -1,11 +1,13 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
+import ArrowLink from '../components/ArrowLink.astro';
 ---
 
-<SiteLayout title="Not found" noindex>
-	<main class="lost">
+<SiteLayout title="Page not found" noindex>
+	<main id="main" class="lost">
 		<h1 class="lost-title">This page isn’t here.</h1>
-		<a class="lost-home" href="/">Back home</a>
+		<p class="lost-text">The link may be old, or the address has a typo.</p>
+		<ArrowLink href="/">Go to the home page</ArrowLink>
 	</main>
 </SiteLayout>
 
@@ -14,42 +16,24 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 		display: grid;
 		place-content: center;
 		justify-items: center;
-		gap: 1.75rem;
-		min-height: 100vh;
-		min-height: 100svh;
-		padding: 2rem var(--gutter);
+		gap: 1rem;
+		min-height: calc(100vh - 6rem);
+		min-height: calc(100svh - 6rem);
+		padding: calc(var(--header-h) + 2rem) var(--gutter) 3rem;
 		text-align: center;
 	}
 
 	.lost-title {
 		max-width: 14ch;
-		font-size: clamp(2.5rem, 9vw, 5.5rem);
-		font-weight: 600;
-		line-height: 1;
-		letter-spacing: -0.035em;
-		text-wrap: balance;
-	}
-
-	.lost-home {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
-		color: var(--ink);
-		font-size: 1.125rem;
+		font-family: var(--font-heading), Georgia, serif;
+		font-size: clamp(2.75rem, 9vw, 5.5rem);
 		font-weight: 500;
-		text-decoration: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.3em;
-		transition: text-underline-offset 0.2s ease;
+		line-height: 1;
+		letter-spacing: -0.02em;
 	}
 
-	.lost-home:hover {
-		text-underline-offset: 0.45em;
-	}
-
-	.lost-home:focus-visible {
-		outline: 2px solid var(--ink);
-		outline-offset: 4px;
-		border-radius: 2px;
+	.lost-text {
+		color: var(--ink-soft);
+		font-size: var(--text-lead);
 	}
 </style>

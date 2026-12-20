@@ -1,0 +1,23 @@
+---
+/** "Jul 2025 – Oct 2025" or "Nov 2024 – Present", as <time> elements. */
+import { formatMonth } from '../lib/format';
+
+interface Props {
+	start: Date;
+	/** Leave out for something still going on. */
+	end?: Date;
+}
+
+const { start, end } = Astro.props;
+const month = (date: Date) => date.toISOString().slice(0, 7);
+const single = end && formatMonth(start) === formatMonth(end);
+---
+
+<time datetime={month(start)}>{formatMonth(start)}</time>{
+	!single && (
+		<>
+			{' – '}
+			{end ? <time datetime={month(end)}>{formatMonth(end)}</time> : 'Present'}
+		</>
+	)
+}

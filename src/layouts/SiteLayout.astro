@@ -1,7 +1,12 @@
 ---
-/** The site's layout: a light page and one display face. */
+/**
+ * The site's layout: a light page, the fixed header, and the footer.
+ * Each page renders its own <main id="main">, which the skip link targets.
+ */
 import { Font } from 'astro:assets';
 import SiteHead, { type SeoProps } from '../components/SiteHead.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import '../styles/site.css';
 
 type Props = SeoProps;
@@ -13,9 +18,14 @@ const seo = Astro.props;
 <html lang="en">
 	<head>
 		<SiteHead {...seo} themeColor="#fcfbfa" />
-		<Font cssVariable="--font-display" preload />
+		<Font cssVariable="--font-heading" preload />
+		{/* Italic loads only where a write-up uses it, so only the upright face is preloaded. */}
+		<Font cssVariable="--font-body" preload={[{ style: 'normal' }]} />
 	</head>
 	<body>
+		<a class="skip-link" href="#main">Skip to content</a>
+		<SiteHeader />
 		<slot />
+		<SiteFooter />
 	</body>
 </html>

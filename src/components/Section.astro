@@ -1,0 +1,18 @@
+---
+/** One home-page section: its title in the left column, its content on the right. */
+interface Props {
+	id: string;
+	title: string;
+}
+
+const { id, title } = Astro.props;
+---
+
+<section class="section" id={id} aria-labelledby={`${id}-title`}>
+	<div class="wrap section-grid">
+		<h2 class="section-title" id={`${id}-title`}>{title}</h2>
+		<div class="section-body">
+			<slot />
+		</div>
+	</div>
+</section>

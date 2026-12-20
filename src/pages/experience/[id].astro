@@ -1,0 +1,237 @@
+---
+/** One write-up: the role's details on the left, the story on the right. */
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import DateRange from '../../components/DateRange.astro';
+import ArrowLink from '../../components/ArrowLink.astro';
+import {
+	getExperience,
+	hasWriteup,
+	sectionFor,
+	writeupSchema,
+	type Experience,
+} from '../../lib/experience';
+
+export const getStaticPaths = (async () => {
+	const entries = await getExperience();
+	return entries.filter(hasWriteup).map((entry) => ({
+		params: { id: entry.id },
+		props: { entry },
+	}));
+}) satisfies GetStaticPaths;
+
+interface Props {
+	entry: Experience;
+}
+
+const { entry } = Astro.props;
+const { title, role, organization, startDate, endDate, location, summary, skills, links } =
+	entry.data;
+const { Content } = await render(entry);
+const listedIn = sectionFor(entry);
+---
+
+<SiteLayout
+	title={title}
+	description={summary}
+	type="article"
+	markdownUrl={`/experience/${entry.id}.md`}
+	jsonLd={writeupSchema(entry)}
+>
+	<main id="main" class="wrap writeup">
+		<nav class="writeup-back" aria-label="Breadcrumb">
+			<a class="back-link" href={listedIn.path}>
+				<svg class="link-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+					<path
+						d="M10.5 6H2M5.25 2.75 2 6l3.25 3.25"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.4"
+						stroke-linecap="round"
+						stroke-linejoin="round"></path>
+				</svg>
+				{listedIn.name}
+			</a>
+		</nav>
+
+		<header class="writeup-head">
+			<h1 class="writeup-title">{title}</h1>
+			<p class="writeup-lede">{summary}</p>
+		</header>
+
+		<aside class="writeup-facts" aria-label="Details">
+			<dl class="facts">
+				<div>
+					<dt>Role</dt>
+					<dd>{role}</dd>
+				</div>
+				<div>
+					<dt>Organisation</dt>
+					<dd>{organization}</dd>
+				</div>
+				<div>
+					<dt>Dates</dt>
+					<dd><DateRange start={startDate} end={endDate} /></dd>
+				</div>
+				{
+					location && (
+						<div>
+							<dt>Location</dt>
+							<dd>{location}</dd>
+						</div>
+					)
+				}
+				{
+					skills.length > 0 && (
+						<div>
+							<dt>Skills</dt>
+							<dd>{skills.join(', ')}</dd>
+						</div>
+					)
+				}
+			</dl>
+			{
+				links.length > 0 && (
+					<ul class="facts-links">
+						{links.map(({ label, url }) => (
+							<li>
+								<ArrowLink href={url}>{label}</ArrowLink>
+							</li>
+						))}
+					</ul>
+				)
+			}
+		</aside>
+
+		<div class="writeup-body">
+			<div class="prose">
+				<Content />
+			</div>
+			<p class="writeup-end">
+				<ArrowLink href={listedIn.path}>{listedIn.more}</ArrowLink>
+			</p>
+		</div>
+	</main>
+</SiteLayout>
+
+<style>
+	.writeup {
+		display: grid;
+		grid-template-areas: 'back' 'head' 'facts' 'body';
+		gap: 2rem;
+		padding-top: calc(var(--header-h) + clamp(2rem, 6vw, 4.5rem));
+		padding-bottom: clamp(4rem, 9vw, 7rem);
+	}
+
+	@media (min-width: 60rem) {
+		.writeup {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+			grid-template-areas: 'back head' 'facts body';
+			column-gap: 3rem;
+			row-gap: 3.5rem;
+		}
+	}
+
+	.writeup-back {
+		grid-area: back;
+	}
+
+	.back-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5em;
+		min-height: 44px;
+		color: var(--muted);
+		font-size: var(--text-meta);
+		font-weight: 500;
+		text-decoration: none;
+		transition: color 0.2s ease;
+	}
+
+	.back-link:hover {
+		color: var(--ink);
+	}
+
+	.back-link:hover .link-arrow {
+		transform: translateX(-2px);
+	}
+
+	@media (min-width: 60rem) {
+		.writeup-back {
+			/* Lines the link up with the title's first line. */
+			padding-top: 0.35rem;
+		}
+	}
+
+	.writeup-head {
+		grid-area: head;
+	}
+
+	.writeup-title {
+		max-width: 20ch;
+		font-family: var(--font-heading), Georgia, serif;
+		font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.75rem);
+		font-weight: 500;
+		line-height: 1.04;
+		letter-spacing: -0.02em;
+	}
+
+	.writeup-lede {
+		max-width: 52ch;
+		margin-top: 1.25rem;
+		color: var(--ink-soft);
+		font-size: var(--text-lead);
+		line-height: 1.5;
+	}
+
+	.writeup-facts {
+		grid-area: facts;
+	}
+
+	.facts {
+		display: grid;
+		gap: 1rem;
+	}
+
+	.facts dt {
+		color: var(--muted);
+		font-size: var(--text-meta);
+	}
+
+	.facts dd {
+		font-size: var(--text-meta);
+		line-height: 1.5;
+	}
+
+	.facts-links {
+		margin-top: 1.25rem;
+		padding: 0;
+		list-style: none;
+	}
+
+	.facts-links :global(.link) {
+		font-size: var(--text-meta);
+	}
+
+	@media (max-width: 59.99rem) {
+		.writeup-facts {
+			padding-block: 1.5rem;
+			border-block: 1px solid var(--line);
+		}
+
+		.facts {
+			grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+		}
+	}
+
+	.writeup-body {
+		grid-area: body;
+	}
+
+	.writeup-end {
+		margin-top: 3rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--line);
+	}
+</style>

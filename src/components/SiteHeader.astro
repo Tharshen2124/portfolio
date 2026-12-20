@@ -1,0 +1,115 @@
+---
+/** The fixed bar on every page: the name home, and the home page's main sections. */
+import { site } from '../data/site';
+
+const links = [
+	{ href: '/#experience', label: 'Experience' },
+	// Hidden on the narrowest phones, where three links don't fit beside the name.
+	{ href: '/#projects', label: 'Projects', hide: 'nav-roomy' },
+	// Hidden on phones, where four links don't fit beside the name.
+	{ href: '/#education', label: 'Education', hide: 'nav-wide' },
+	{ href: '/#contact', label: 'Contact' },
+];
+---
+
+<header class="site-header">
+	<div class="wrap site-header-inner">
+		<a class="wordmark" href="/">{site.shortName}<span class="visually-hidden">, home</span></a>
+		<nav aria-label="Main">
+			<ul class="nav-list">
+				{
+					links.map(({ href, label, hide }) => (
+						<li class={hide}>
+							<a class="nav-link" href={href}>
+								{label}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+	</div>
+</header>
+
+<style>
+	.site-header {
+		position: fixed;
+		inset: 0 0 auto;
+		z-index: 10;
+		height: var(--header-h);
+		border-bottom: 1px solid var(--line);
+		background: var(--bg);
+	}
+
+	.site-header-inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		height: 100%;
+	}
+
+	.wordmark {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		font-family: var(--font-heading), Georgia, serif;
+		font-size: 1.4375rem;
+		font-weight: 600;
+		letter-spacing: -0.01em;
+		text-decoration: none;
+	}
+
+	.nav-list {
+		display: flex;
+		gap: clamp(1rem, 3vw, 2.25rem);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.nav-link {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		color: var(--ink-soft);
+		font-size: 0.9375rem;
+		font-weight: 500;
+		text-decoration: none;
+		background: linear-gradient(currentColor, currentColor) left calc(50% + 0.8em) / 0% 1px no-repeat;
+		transition:
+			color 0.2s ease,
+			background-size 0.35s var(--ease);
+	}
+
+	.nav-link:hover {
+		color: var(--ink);
+		background-size: 100% 1px;
+	}
+
+	@media (max-width: 40rem) {
+		.nav-wide {
+			display: none;
+		}
+	}
+
+	@media (max-width: 23.4375rem) {
+		.wordmark {
+			font-size: 1.25rem;
+		}
+
+		.nav-list {
+			gap: 0.75rem;
+		}
+
+		.nav-link {
+			font-size: 0.875rem;
+		}
+	}
+
+	@media (max-width: 21.25rem) {
+		.nav-roomy {
+			display: none;
+		}
+	}
+</style>

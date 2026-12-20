@@ -1,0 +1,26 @@
+---
+import { site } from '../data/site';
+---
+
+<footer class="site-footer">
+	<div class="wrap site-footer-inner">
+		<p>© {new Date().getFullYear()} {site.name}</p>
+		<p>Selangor, Malaysia</p>
+	</div>
+</footer>
+
+<style>
+	.site-footer {
+		padding-block: 2rem;
+		border-top: 1px solid var(--line);
+		color: var(--muted);
+		font-size: var(--text-meta);
+	}
+
+	.site-footer-inner {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.25rem 2rem;
+	}
+</style>
