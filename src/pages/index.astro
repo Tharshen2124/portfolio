@@ -1,10 +1,7 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import MenuLink from '../components/game/MenuLink.astro';
-import Ornament from '../components/game/Ornament.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Hero from '../components/hero/Hero.astro';
 import { site } from '../data/site';
-import { originalPath } from '../lib/original';
-import { sections } from '../lib/screens';
 import { defaultImage, graph, personSchema } from '../lib/seo';
 
 const description =
@@ -16,138 +13,10 @@ const jsonLd = graph({
 	description,
 	mainEntity: personSchema((await defaultImage()).url),
 });
-
-const [firstName, ...rest] = site.name.split(' ');
 ---
 
-<Layout description={description} type="profile" jsonLd={jsonLd} scene="title">
-	<script is:inline data-astro-rerun>
-		// After the first visit this session, the title appears without the long fade.
-		// (Rerun on every visit: the router would otherwise run it only once.)
-		try {
-			if (sessionStorage.getItem('title-seen')) document.documentElement.dataset.revisit = '';
-			sessionStorage.setItem('title-seen', '1');
-		} catch {}
-	</script>
-
-	<main id="main" class="screen title">
-		<header class="crest" data-enter>
-			<Ornament name="base" class="crest-top" />
-			<h1 class="name">
-				<span class="name-first">{firstName}</span>
-				<span class="name-rest">{rest.join(' ')}</span>
-			</h1>
-			<Ornament name="crest" class="crest-foot" />
-		</header>
-
-		<nav class="main-menu" aria-label="Main menu" data-enter style="--delay: 700">
-			<ul class="menu" data-menu data-keys>
-				<li>
-					{/* A full page load: the original design has no music, so it stops here. */}
-					<MenuLink href={originalPath('/')} data-astro-reload>
-						<span class="menu-note">(For Recruiters)</span>
-						<span class="menu-main">Original Site</span>
-					</MenuLink>
-				</li>
-				{
-					sections.map(({ path, label }) => (
-						<li>
-							<MenuLink href={path}>{label}</MenuLink>
-						</li>
-					))
-				}
-			</ul>
-		</nav>
+<SiteLayout description={description} type="profile" jsonLd={jsonLd}>
+	<main>
+		<Hero />
 	</main>
-</Layout>
-
-<style>
-	.title {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: clamp(2rem, 7vh, 4.5rem);
-		min-height: 100vh;
-		min-height: 100dvh;
-		padding: clamp(3rem, 9vh, 6rem) var(--gutter);
-	}
-
-	.crest {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		width: min(100%, 58rem);
-		animation-duration: 1.8s;
-	}
-
-	.crest > :global(.crest-top) {
-		width: clamp(12rem, 34vw, 27rem);
-		height: auto;
-		transform: scaleY(-1);
-		margin-bottom: clamp(0.4rem, 1.6vh, 1rem);
-	}
-
-	.name {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		margin: 0;
-		font-family: var(--font-carved);
-		font-weight: 500;
-		line-height: 1;
-		text-align: center;
-		color: #fff;
-	}
-
-	.name-first {
-		font-size: clamp(3.1rem, 1.4rem + 8vw, 8.75rem);
-		letter-spacing: 0.035em;
-		text-shadow:
-			0 0 36px rgba(255, 255, 255, 0.5),
-			0 0 10px rgba(255, 255, 255, 0.45),
-			0 0 2px rgba(255, 255, 255, 0.8);
-	}
-
-	.name-rest {
-		margin-top: 0.55em;
-		font-size: clamp(0.85rem, 0.7rem + 0.75vw, 1.3rem);
-		letter-spacing: 0.45em;
-		margin-right: -0.45em;
-		color: var(--soft);
-		text-shadow: var(--glow-text);
-	}
-
-	.crest > :global(.crest-foot) {
-		width: clamp(19rem, 74vw, 48rem);
-		height: auto;
-		margin-top: clamp(0.6rem, 2vh, 1.2rem);
-	}
-
-	.main-menu {
-		width: 100%;
-	}
-
-	/* Who it's for, carved small above the item's name. */
-	.menu-note,
-	.menu-main {
-		display: block;
-	}
-
-	.menu-note {
-		margin-bottom: 0.15em;
-		font-size: 0.58em;
-		letter-spacing: 0.1em;
-	}
-
-	:global(html[data-revisit]) [data-enter] {
-		animation-duration: 0.5s;
-		animation-delay: 0s;
-	}
-
-	@media (max-height: 560px) {
-		.title {
-			justify-content: flex-start;
-		}
-	}
-</style>
+</SiteLayout>

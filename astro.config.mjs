@@ -23,7 +23,22 @@ export default defineConfig({
 		'/blog': '/original/blog',
 	},
 	integrations: [sitemap({ filter: (page) => !duplicate.test(page) })],
+	vite: {
+		// The hero's figure loads Three.js (about 540 kB minified, 135 kB gzipped)
+		// on its own, after the page has drawn, and only where WebGL can run.
+		build: { chunkSizeWarningLimit: 600 },
+	},
 	fonts: [
+		{
+			// The new design's face: the hero's title and everything after it.
+			provider: fontProviders.fontsource(),
+			name: 'Geist',
+			cssVariable: '--font-display',
+			weights: ['100 900'],
+			styles: ['normal'],
+			subsets: ['latin'],
+			fallbacks: ['system-ui', 'sans-serif'],
+		},
 		{
 			// The original design.
 			provider: fontProviders.fontsource(),

@@ -1,0 +1,40 @@
+/* The new design's base: tokens and a light reset. */
+
+:root {
+	--bg: #fcfbfa;
+	--ink: #17141d;
+	--gutter: clamp(1rem, 4vw, 3rem);
+	color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--ink);
+	font-family: var(--font-display), system-ui, sans-serif;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+p {
+	margin: 0;
+}
+
+::selection {
+	background: #ffd9c7;
+	color: var(--ink);
+}

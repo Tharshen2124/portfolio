@@ -1,0 +1,24 @@
+---
+/**
+ * The new design's layout: a light page and one display face. The game design
+ * (Layout) and the original (OriginalLayout) are left as they were.
+ */
+import { Font } from 'astro:assets';
+import SiteHead, { type SeoProps } from '../components/SiteHead.astro';
+import '../styles/site.css';
+
+type Props = SeoProps;
+
+const seo = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<SiteHead {...seo} themeColor="#fcfbfa" />
+		<Font cssVariable="--font-display" preload />
+	</head>
+	<body>
+		<slot />
+	</body>
+</html>
