@@ -48,19 +48,21 @@ float sdEllipse(vec2 p, vec2 r) {
 	return k0 * (k0 - 1.0) / k1;
 }
 
-// Crown to chin: mauve, rose, coral round the eyes, orange cheeks, a yellow chin.
+// Warm brown skin, crown to chin: deep cocoa, chestnut, copper round the eyes,
+// caramel cheeks, a honey-gold chin where the light catches.
 vec3 paint(vec3 q) {
 	float s = clamp((q.y + 1.42) / 2.84, 0.0, 1.0);
 	s += 0.025 * sin(uTime * 0.6 + q.x * 2.5 + q.z * 1.3);
-	vec3 c = vec3(1.00, 0.89, 0.18);
-	c = mix(c, vec3(1.00, 0.62, 0.25), smoothstep(0.02, 0.24, s));
-	c = mix(c, vec3(0.98, 0.42, 0.38), smoothstep(0.24, 0.50, s));
-	c = mix(c, vec3(0.87, 0.43, 0.53), smoothstep(0.50, 0.74, s));
-	c = mix(c, vec3(0.72, 0.54, 0.70), smoothstep(0.72, 0.98, s));
+	vec3 c = vec3(0.95, 0.70, 0.38);
+	c = mix(c, vec3(0.82, 0.52, 0.29), smoothstep(0.02, 0.24, s));
+	c = mix(c, vec3(0.70, 0.40, 0.23), smoothstep(0.24, 0.50, s));
+	c = mix(c, vec3(0.55, 0.31, 0.20), smoothstep(0.50, 0.74, s));
+	c = mix(c, vec3(0.42, 0.25, 0.20), smoothstep(0.72, 0.98, s));
 	return c;
 }
 #else
-// Soft colour spots, weighted and blended: a mesh gradient over the shoulders.
+// Soft colour spots, weighted and blended: a mesh gradient of browns over the
+// shoulders, bronze at the neck, deeper cocoa and walnut out to the sides.
 #define SPOT(cx, cy, r, c) { vec2 d = (p - vec2(cx, cy)) / (r); float w = exp(-dot(d, d)); acc += w * (c); wsum += w; }
 
 vec3 paint(vec3 q) {
@@ -68,17 +70,17 @@ vec3 paint(vec3 q) {
 	vec2 p = q.xy;
 	vec3 acc = vec3(0.0);
 	float wsum = 1e-5;
-	SPOT(0.0, -1.30, 0.50, vec3(1.00, 0.78, 0.30))
-	SPOT(0.0, -2.00, 0.60, vec3(1.00, 0.52, 0.20))
-	SPOT(-1.05, -2.52, 0.62, vec3(0.80, 0.49, 0.69))
-	SPOT(0.95, -2.52, 0.58, vec3(0.94, 0.69, 0.40))
-	SPOT(-2.2 + 0.15 * sin(t), -3.00, 0.80, vec3(0.58, 0.50, 0.86))
-	SPOT(2.2, -3.00, 0.80, vec3(0.74, 0.68, 0.92))
-	SPOT(0.45 + 0.3 * sin(t * 1.3), -3.30, 0.72, vec3(0.80, 0.80, 0.45))
-	SPOT(-1.35, -3.85, 0.85, vec3(0.50, 0.62, 0.90))
-	SPOT(1.50, -3.90, 0.85, vec3(0.64, 0.72, 0.93))
-	SPOT(0.30 + 0.2 * sin(t * 0.8), -4.25, 0.80, vec3(0.60, 0.84, 0.74))
-	SPOT(0.0, -5.40, 1.10, vec3(0.86, 0.95, 0.96))
+	SPOT(0.0, -1.30, 0.50, vec3(0.86, 0.58, 0.33))
+	SPOT(0.0, -2.00, 0.60, vec3(0.74, 0.45, 0.25))
+	SPOT(-1.05, -2.52, 0.62, vec3(0.53, 0.31, 0.22))
+	SPOT(0.95, -2.52, 0.58, vec3(0.80, 0.53, 0.30))
+	SPOT(-2.2 + 0.15 * sin(t), -3.00, 0.80, vec3(0.47, 0.28, 0.20))
+	SPOT(2.2, -3.00, 0.80, vec3(0.57, 0.36, 0.24))
+	SPOT(0.45 + 0.3 * sin(t * 1.3), -3.30, 0.72, vec3(0.83, 0.59, 0.33))
+	SPOT(-1.35, -3.85, 0.85, vec3(0.50, 0.31, 0.21))
+	SPOT(1.50, -3.90, 0.85, vec3(0.60, 0.39, 0.26))
+	SPOT(0.30 + 0.2 * sin(t * 0.8), -4.25, 0.80, vec3(0.70, 0.48, 0.30))
+	SPOT(0.0, -5.40, 1.10, vec3(0.90, 0.72, 0.54))
 	return acc / wsum;
 }
 #endif
@@ -97,12 +99,20 @@ void main() {
 	float thin = 0.6;
 	#endif
 
-	// A faint key light from the upper left keeps the form readable.
-	float key = dot(n, normalize(vec3(-0.4, 0.55, 0.75))) * 0.5 + 0.5;
-	col *= 0.93 + 0.1 * key;
+	// A key light from the upper left keeps the form readable.
+	vec3 light = normalize(vec3(-0.4, 0.55, 0.75));
+	float key = dot(n, light) * 0.5 + 0.5;
+	col *= 0.9 + 0.16 * key;
+	#ifdef HEAD
+	// A soft golden sheen where it glances off the head, the way light sits on skin.
+	float sheen = pow(max(dot(reflect(-light, n), v), 0.0), 6.0);
+	col += vec3(1.0, 0.80, 0.55) * sheen * 0.13;
+	#endif
 
-	// The glow: saturated where the surface faces you, paling into the page at the edge.
-	col = mix(col, uBg, smoothstep(0.2, 1.0, rim) * wash);
+	// The glow: rich where the surface faces you, catching a warm golden light
+	// toward the edge (so brown skin glows rather than greying out), then the page.
+	vec3 rimLight = mix(vec3(1.0, 0.80, 0.56), uBg, 0.3);
+	col = mix(col, rimLight, smoothstep(0.2, 1.0, rim) * wash);
 	float alpha = 1.0 - smoothstep(0.5, 1.0, rim) * thin;
 
 	#ifdef HEAD
@@ -140,9 +150,10 @@ void main() {
 	alpha = max(alpha, eye);
 	#endif
 
-	// Rising out of the floor: pale, then clear, along the bottom of the screen.
+	// Rising out of the floor: warming paler, then clear, along the bottom of the screen.
 	float sy = gl_FragCoord.y / uResolution.y;
-	col = mix(mix(col, uBg, 0.55), col, smoothstep(0.0, 0.22, sy));
+	vec3 floorTint = mix(vec3(0.96, 0.80, 0.62), uBg, 0.45);
+	col = mix(mix(col, floorTint, 0.6), col, smoothstep(0.0, 0.22, sy));
 	alpha *= smoothstep(0.0, 0.12, sy);
 
 	gl_FragColor = vec4(col, alpha * uFade);
