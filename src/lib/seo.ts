@@ -35,29 +35,17 @@ export function personSchema(image?: string): JsonLd {
 	};
 }
 
-export function breadcrumbSchema(items: { name: string; path: string }[]): JsonLd {
-	return {
-		'@type': 'BreadcrumbList',
-		itemListElement: items.map(({ name, path }, i) => ({
-			'@type': 'ListItem',
-			position: i + 1,
-			name,
-			item: absoluteUrl(path),
-		})),
-	};
-}
-
 /** Wraps one or more schemas in a single `@graph` document. */
 export function graph(...nodes: JsonLd[]): JsonLd {
 	return { '@context': 'https://schema.org', '@graph': nodes };
 }
 
-/** The link-preview card: src/pages/[card].astro, rendered by `npm run og-image`. */
+/** The link-preview card: the home page's hero, shot by `npm run og-image`. */
 export const previewImage = {
 	url: absoluteUrl('/og-image.jpg'),
 	width: 1200,
 	height: 630,
-	alt: `${site.name}: “It’s alright, everyone is at their own pace. Together, we will all still end up at the finish line.”`,
+	alt: '“Hi! I’m Tharshen.” above a glowing brown figure rising from the bottom of the frame',
 };
 
 /** Square avatar used for the Person schema. */
