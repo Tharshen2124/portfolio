@@ -38,6 +38,16 @@ uniform float uBlink;
 uniform float uWink;
 uniform float uHappy;
 
+// Signed distance to an ellipse, close to exact near its edge (after Inigo Quilez).
+// Inside, a simpler estimate does: only the edge needs to be exact, and the
+// formula breaks down at the very centre.
+float sdEllipse(vec2 p, vec2 r) {
+	float k0 = length(p / r);
+	if (k0 < 1.0) return (k0 - 1.0) * min(r.x, r.y);
+	float k1 = length(p / (r * r));
+	return k0 * (k0 - 1.0) / k1;
+}
+
 // Crown to chin: mauve, rose, coral round the eyes, orange cheeks, a yellow chin.
 vec3 paint(vec3 q) {
 	float s = clamp((q.y + 1.42) / 2.84, 0.0, 1.0);
@@ -107,19 +117,23 @@ void main() {
 		if (i == 1) open *= 1.0 - 0.85 * uWink;
 		vec2 size = uEyeSize * vec2(1.0 + 0.25 * (1.0 - open), max(open, 0.07));
 
-		float q = length(uv / size);
-		float aa = fwidth(q);
-		float inside = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, q);
+		// Smiling: each eye narrows, widens a little and bends into a soft upward
+		// arc, the way eyes crease in a smile. The oval is drawn in a bent space;
+		// the bend levels off past the eye's tips so the halo doesn't trail down the cheeks.
+		float h = uHappy;
+		vec2 r = size * vec2(1.0 + 0.12 * h, 1.0 - 0.62 * h);
+		float x = uv.x / r.x;
+		float droop = (1.0 - exp(-x * x)) / (1.0 - exp(-1.0));
+		float bend = 0.5 * uEyeSize.y * h;
+		float centre = bend * (0.4 - droop) + 0.1 * uEyeSize.y * h;
+		float shape = sdEllipse(vec2(uv.x, uv.y - centre), r);
 
-		// Happy: an ellipse rises from below and bites each eye into a smiling arc.
-		vec2 b = (uv + vec2(0.0, size.y * mix(2.8, 1.0, uHappy))) / (size * vec2(1.2, 1.05));
-		float qb = length(b);
-		float ab = fwidth(qb);
-		float keep = smoothstep(1.0 - ab, 1.0 + ab, qb);
+		float aa = fwidth(shape);
+		float inside = 1.0 - smoothstep(-aa, aa, shape);
+		eye = max(eye, inside * facing);
 
-		eye = max(eye, inside * keep * facing);
-		float halo = exp(-pow(max(q - 1.0, 0.0) * 2.6, 2.0));
-		glow = max(glow, halo * (1.0 - inside) * keep * facing * open);
+		float halo = exp(-pow(max(shape, 0.0) / 0.06, 2.0));
+		glow = max(glow, halo * (1.0 - inside) * facing * mix(0.35, 1.0, open));
 	}
 	col = mix(col, vec3(1.0, 0.97, 0.95), glow * 0.75);
 	col = mix(col, vec3(1.0), eye);
