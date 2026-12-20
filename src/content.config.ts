@@ -13,7 +13,7 @@ const experience = defineCollection({
 		startDate: z.coerce.date(),
 		/** Leave out for ongoing roles. */
 		endDate: z.coerce.date().optional(),
-		/** Shown in the home page's Volunteer Highlights. */
+		/** A highlight, worth showing first. */
 		featured: z.boolean().default(false),
 		location: z.string().optional(),
 		/** Also the page's meta description, so kept within 160 characters. */
@@ -26,10 +26,10 @@ const experience = defineCollection({
 const projects = defineCollection({
 	loader: file('./src/content/projects.yaml'),
 	schema: z.object({
-		/** Position on the projects page, matching the GitHub pinned order. */
+		/** Position in lists, matching the GitHub pinned order. */
 		order: z.number(),
 		name: z.string(),
-		/** When work started; the home page shows the most recent projects. */
+		/** When work started. */
 		startDate: z.coerce.date(),
 		/** One or two sentences; the repository has the rest. */
 		summary: z.string(),
