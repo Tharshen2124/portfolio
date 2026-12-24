@@ -19,7 +19,6 @@ void main() {
 
 export const fragmentShader = /* glsl */ `
 uniform float uTime;
-uniform float uFade;
 uniform vec2 uResolution;
 uniform vec3 uBg;
 
@@ -160,12 +159,12 @@ void main() {
 	alpha = max(alpha, eye);
 	#endif
 
-	// Rising out of the floor: warming paler, then clear, along the bottom of the screen.
+	// Rising out of the floor: warming paler along the bottom of the screen. The
+	// canvas's CSS mask then clears it, head and body together.
 	float sy = gl_FragCoord.y / uResolution.y;
 	vec3 floorTint = mix(vec3(0.96, 0.80, 0.62), uBg, 0.45);
 	col = mix(mix(col, floorTint, 0.6), col, smoothstep(0.0, 0.22, sy));
-	alpha *= smoothstep(0.0, 0.12, sy);
 
-	gl_FragColor = vec4(col, alpha * uFade);
+	gl_FragColor = vec4(col, alpha);
 }
 `;

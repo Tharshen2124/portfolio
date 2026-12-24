@@ -196,7 +196,6 @@ export function mountFigure(host: HTMLElement, stage: HTMLElement = host): () =>
 
 	const shared = {
 		uTime: { value: 0 },
-		uFade: { value: 0 },
 		uResolution: { value: new Vector2(1, 1) },
 		uBg: { value: cssColour('--bg', [1, 1, 1]) },
 	};
@@ -315,7 +314,9 @@ export function mountFigure(host: HTMLElement, stage: HTMLElement = host): () =>
 		const breath = reduced ? 0 : Math.sin(t * 1.7);
 		figure.position.y = -RISE * (1 - intro) + breath * 0.012;
 		torso.scale.x = 1 + breath * 0.004;
-		shared.uFade.value = reduced ? 1 : clamp01((t - 0.1) / 0.8);
+		// Fade the finished picture, not each mesh: a see-through head would show
+		// the top of the neck inside it.
+		canvas!.style.opacity = String(reduced ? 1 : clamp01((t - 0.1) / 0.8));
 		shared.uTime.value = reduced ? 0 : t;
 
 		// Where to look: the pointer, or a slow look around when there is none.
