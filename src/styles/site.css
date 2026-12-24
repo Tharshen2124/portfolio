@@ -2,8 +2,8 @@
  * The site's base: tokens, a light reset, and the few patterns every page
  * shares (the page width, section rows, entries, links, prose, print).
  *
- * Type: Boska (--font-heading) for headings, Switzer (--font-body) for
- * everything else. Both come from Fontshare through Astro's fonts API.
+ * Type: Clash Display Semibold (--font-heading) for headings and titles,
+ * Archivo (--font-body) for everything else. Both come from Fontshare through Astro's fonts API.
  */
 
 :root {
@@ -28,7 +28,7 @@
 	--text-body: 1.0625rem;
 	--text-lead: clamp(1.125rem, 1.03rem + 0.4vw, 1.3125rem);
 	--text-h3: 1.1875rem;
-	--text-h2: clamp(2.125rem, 1.6rem + 1.8vw, 3.25rem);
+	--text-h2: clamp(1.75rem, 1.45rem + 1vw, 2.25rem);
 
 	--ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
@@ -308,11 +308,12 @@ strong {
 }
 
 .section-title {
-	font-family: var(--font-heading), Georgia, serif;
+	font-family: var(--font-heading), system-ui, sans-serif;
 	font-size: var(--text-h2);
-	font-weight: 500;
+	font-weight: 600;
 	line-height: 1.05;
-	letter-spacing: -0.015em;
+	letter-spacing: 0;
+	word-spacing: 0.06em;
 }
 
 @media (min-width: 60rem) {
@@ -329,6 +330,7 @@ strong {
 /* A heading inside a section that holds two lists (Awards, Certificates). */
 .sub-title {
 	margin-bottom: 1.25rem;
+	font-family: var(--font-heading), system-ui, sans-serif;
 	font-size: var(--text-h3);
 	font-weight: 600;
 	line-height: 1.35;
@@ -378,10 +380,12 @@ strong {
 }
 
 .entry-title {
+	font-family: var(--font-heading), system-ui, sans-serif;
 	font-size: var(--text-h3);
 	font-weight: 600;
 	line-height: 1.35;
-	letter-spacing: -0.005em;
+	letter-spacing: 0;
+	word-spacing: 0.06em;
 }
 
 .entry-sub {
@@ -471,11 +475,12 @@ strong {
 
 .prose h2 {
 	margin-top: 2.25em;
-	font-family: var(--font-heading), Georgia, serif;
-	font-size: clamp(1.625rem, 1.4rem + 0.8vw, 2rem);
-	font-weight: 500;
+	font-family: var(--font-heading), system-ui, sans-serif;
+	font-size: clamp(1.4375rem, 1.3rem + 0.5vw, 1.6875rem);
+	font-weight: 600;
 	line-height: 1.15;
-	letter-spacing: -0.01em;
+	letter-spacing: 0;
+	word-spacing: 0.06em;
 }
 
 .prose h2 + * {
