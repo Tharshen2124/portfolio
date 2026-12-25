@@ -42,6 +42,33 @@
 	box-sizing: border-box;
 }
 
+/*
+ * The page itself: a sheet of old book paper, darker towards its left and right
+ * edges. The header is opaque, so it carries the same sheet. The tiles come from
+ * scripts/paper-texture.mjs and average out to --bg.
+ */
+body,
+.site-header {
+	background-color: var(--bg);
+	background-image:
+		linear-gradient(
+			to right,
+			rgb(150 105 50 / 0.13),
+			rgb(150 105 50 / 0.04) 2.5vw,
+			transparent 8vw,
+			transparent calc(100% - 8vw),
+			rgb(150 105 50 / 0.04) calc(100% - 2.5vw),
+			rgb(150 105 50 / 0.13)
+		),
+		url('../assets/paper-grain.webp'), url('../assets/paper-tone.webp');
+	background-size:
+		auto,
+		480px,
+		1300px;
+	/* The last tile is opaque and covers the flat colour, which only shows until it loads. */
+	background-blend-mode: multiply, multiply, normal;
+}
+
 html {
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
@@ -51,7 +78,6 @@ html {
 
 body {
 	margin: 0;
-	background: var(--bg);
 	color: var(--ink);
 	font-family: var(--font-body), system-ui, sans-serif;
 	font-size: var(--text-body);
