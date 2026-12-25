@@ -7,14 +7,15 @@
  */
 
 :root {
-	--bg: #fcfbfa;
+	/* Aged book paper: a warm cream. SiteLayout and site.webmanifest repeat it as the theme colour. */
+	--bg: #f8f1e0;
 	--ink: #17141d;
-	/* Secondary text that is still read: the hero's sub-line. 11:1 on --bg. */
+	/* Secondary text that is still read: the hero's sub-line. 10:1 on --bg. */
 	--ink-soft: #3d3842;
-	/* Dates, places and other meta only. 5.5:1 on --bg. */
+	/* Dates, places and other meta only. 5.1:1 on --bg. */
 	--muted: #6a6560;
-	--line: #e4ded8;
-	/* A copper from the figure's skin. Links on hover, focus, the one button. 5.4:1 on --bg. */
+	--line: #e5dac5;
+	/* A copper from the figure's skin. Links on hover, focus, the one button. 5:1 on --bg. */
 	--accent: #9a5530;
 	--accent-ink: #fffaf6;
 
