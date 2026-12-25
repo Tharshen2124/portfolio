@@ -1,6 +1,6 @@
 ---
 import { site } from '../data/site';
-import { absoluteUrl, pagePath, previewImage as image, type JsonLd } from '../lib/seo';
+import { absoluteUrl, pagePath, previewImage, type JsonLd, type PreviewImage } from '../lib/seo';
 
 export interface SeoProps {
 	title?: string;
@@ -11,6 +11,8 @@ export interface SeoProps {
 	/** Markdown copy of this page, advertised to agents via rel="alternate". */
 	markdownUrl?: string;
 	jsonLd?: JsonLd;
+	/** The link-preview picture. Defaults to the site's card. */
+	image?: PreviewImage;
 	/**
 	 * Path of the preferred copy when this page repeats another one, so search
 	 * engines index a single URL. Defaults to this page's own path.
@@ -30,11 +32,15 @@ const {
 	noindex = false,
 	markdownUrl,
 	jsonLd,
+	image = previewImage,
 	canonicalPath,
 	themeColor,
 } = Astro.props;
-// The home page names what the site is; every other page leads with its own title.
-const pageTitle = title ? `${title} | ${site.title}` : `${site.title}: portfolio`;
+// The home page says who and what; every other page leads with its own title, and the
+// short name keeps it from being cut off in search results.
+const pageTitle = title ? `${title} | ${site.shortName}` : `${site.title} | ${site.headline}`;
+// Link previews show the site's name on its own line, so the title needn't repeat it.
+const shareTitle = title ?? pageTitle;
 const canonicalURL = absoluteUrl(canonicalPath ?? pagePath(Astro.url));
 ---
 
@@ -67,7 +73,7 @@ const canonicalURL = absoluteUrl(canonicalPath ?? pagePath(Astro.url));
 	)
 }
 
-<meta property="og:title" content={pageTitle} />
+<meta property="og:title" content={shareTitle} />
 <meta property="og:description" content={description} />
 <meta property="og:type" content={type} />
 <meta property="og:url" content={canonicalURL} />
@@ -81,7 +87,8 @@ const canonicalURL = absoluteUrl(canonicalPath ?? pagePath(Astro.url));
 {type === 'article' && <meta property="article:author" content={site.url} />}
 
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content={pageTitle} />
+<meta name="twitter:creator" content={site.xHandle} />
+<meta name="twitter:title" content={shareTitle} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={image.url} />
 <meta name="twitter:image:alt" content={image.alt} />

@@ -18,6 +18,7 @@ photos:
   - src: ../../assets/photos/hacktrack-talk.jpg
     alt: "Tharshen pointing at the architecture diagram on a projector screen"
     caption: "Presenting the architecture at Agmo Space"
+    preview: true
 ---
 
 For 15 years, Hackerspace MMU has used **Hacktrack** to track members, their project progress, meetups and hackathons. It started as a Ruby on Rails tutorial project from our lecturer, Willie Poh. The system worked, but member data lived in two places: the Hacktrack database and a Google Sheet. Syncing them was 100% manual, so every new member meant duplicated work and plenty of room for mistakes.

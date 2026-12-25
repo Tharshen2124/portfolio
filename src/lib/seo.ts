@@ -1,7 +1,9 @@
+import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import { site } from '../data/site';
 import { awards, education } from '../data/resume';
 import avatar from '../assets/tharshen-avatar.jpg';
+import card from '../assets/og-image.jpg';
 
 /** JSON-LD object; kept loose since schema.org shapes vary per type. */
 export type JsonLd = Record<string, unknown>;
@@ -82,13 +84,31 @@ export function graph(...nodes: JsonLd[]): JsonLd {
 	return { '@context': 'https://schema.org', '@graph': nodes };
 }
 
-/** The link-preview card: the home page's hero, shot by `npm run og-image`. */
-export const previewImage = {
-	url: absoluteUrl('/og-image.jpg'),
-	width: 1200,
-	height: 630,
-	alt: '“Hi! I’m Tharshen.” and a line about his work as a backend software engineer, above a glowing brown figure',
+export interface PreviewImage {
+	url: string;
+	width: number;
+	height: number;
+	alt: string;
+}
+
+/**
+ * The default link-preview card: the home page's hero, shot by `npm run og-image`.
+ * Its URL is fingerprinted, so apps that cache previews fetch a new card when it changes.
+ */
+export const previewImage: PreviewImage = {
+	url: absoluteUrl(card.src),
+	width: card.width,
+	height: card.height,
+	alt: '“Hi! I’m Tharshen.” and “Backend software engineer at CARSOME”, beside a glowing brown figure',
 };
+
+/** A photo cropped to the link-preview shape (1.91:1), as a JPEG every app can read. Never enlarged. */
+export async function photoPreview(src: ImageMetadata, alt: string): Promise<PreviewImage> {
+	const width = Math.min(1200, src.width);
+	const height = Math.round((width * 630) / 1200);
+	const image = await getImage({ src, width, height, fit: 'cover', format: 'jpg', quality: 80 });
+	return { url: absoluteUrl(image.src), width, height, alt };
+}
 
 /** Square avatar used for the Person schema. */
 export async function defaultImage() {

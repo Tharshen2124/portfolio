@@ -5,7 +5,9 @@ export const site = {
 	url: 'https://tharshen.xyz',
 	locale: 'en_MY',
 	description:
-		'Backend software engineer at CARSOME in Malaysia. Computer Science at Multimedia University, ex-intern at iFAST Global Hub AI and MoneyLion.',
+		'Tharshen is a backend software engineer at CARSOME in Malaysia. Computer Science at Multimedia University, ex-intern at iFAST Global Hub AI and MoneyLion.',
+	/** What the home page's title says after the name: the words people search for. */
+	headline: 'Backend Software Engineer',
 	jobTitle: 'Associate, Software Engineering (Backend)',
 	employer: { name: 'CARSOME', url: 'https://www.carsome.my' },
 	location: {
@@ -24,6 +26,7 @@ export const site = {
 		'Web Engineering',
 	],
 	substackUrl: 'https://tharshen.substack.com',
+	xHandle: '@Tmanistoopro',
 	links: {
 		github: 'https://github.com/Tharshen2124',
 		linkedin: 'https://www.linkedin.com/in/tharshen/',

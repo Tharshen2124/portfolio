@@ -18,8 +18,8 @@ const portrait = src.height >= src.width;
 	<Image
 		src={src}
 		alt={alt}
-		widths={[480, 800, 1200, 1600].filter((width) => width < src.width).concat(src.width)}
-		sizes={portrait ? '(min-width: 30rem) 26rem, 100vw' : '(min-width: 60rem) 45rem, 100vw'}
+		widths={[480, 680, 960, 1280, 1600].filter((width) => width < src.width).concat(src.width)}
+		sizes={portrait ? '(min-width: 30rem) 26rem, calc(100vw - 2.5rem)' : '(min-width: 50rem) 45rem, calc(100vw - 2.5rem)'}
 		loading={priority ? 'eager' : 'lazy'}
 		fetchpriority={priority ? 'high' : 'auto'}
 	/>

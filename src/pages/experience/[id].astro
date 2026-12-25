@@ -10,6 +10,7 @@ import {
 	getExperience,
 	hasWriteup,
 	sectionFor,
+	writeupPreview,
 	writeupSchema,
 	type Experience,
 } from '../../lib/experience';
@@ -31,6 +32,7 @@ const { title, role, organization, startDate, endDate, location, summary, skills
 	entry.data;
 const { Content } = await render(entry);
 const [leadPhoto, ...morePhotos] = photos;
+const preview = await writeupPreview(entry);
 const listedIn = sectionFor(entry);
 ---
 
@@ -39,7 +41,8 @@ const listedIn = sectionFor(entry);
 	description={summary}
 	type="article"
 	markdownUrl={`/experience/${entry.id}.md`}
-	jsonLd={writeupSchema(entry)}
+	image={preview}
+	jsonLd={writeupSchema(entry, preview)}
 >
 	<main id="main" class="wrap writeup">
 		<nav class="writeup-back" aria-label="Breadcrumb">

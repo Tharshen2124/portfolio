@@ -1,5 +1,15 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { absoluteUrl, breadcrumbSchema, graph, personId, personSchema, websiteId, type JsonLd } from './seo';
+import {
+	absoluteUrl,
+	breadcrumbSchema,
+	graph,
+	personId,
+	personSchema,
+	photoPreview,
+	websiteId,
+	type JsonLd,
+	type PreviewImage,
+} from './seo';
 
 export type Experience = CollectionEntry<'experience'>;
 
@@ -57,8 +67,15 @@ export function sectionFor(entry: Experience): { name: string; path: string; mor
 		: { name: 'Leadership', path: '/#leadership', more: 'See all leadership roles' };
 }
 
+/** The write-up's own link-preview picture, if it has a photo. */
+export async function writeupPreview(entry: Experience): Promise<PreviewImage | undefined> {
+	const { photos } = entry.data;
+	const photo = photos.find(({ preview }) => preview) ?? photos[0];
+	return photo && photoPreview(photo.src, photo.alt);
+}
+
 /** Article schema for a write-up page. */
-export function writeupSchema(entry: Experience): JsonLd {
+export function writeupSchema(entry: Experience, image?: PreviewImage): JsonLd {
 	const { title, organization, summary, skills } = entry.data;
 	const path = `/experience/${entry.id}`;
 	return graph(
@@ -69,6 +86,7 @@ export function writeupSchema(entry: Experience): JsonLd {
 			mainEntityOfPage: absoluteUrl(path),
 			headline: title,
 			description: summary,
+			...(image && { image: image.url }),
 			author: { '@id': personId },
 			isPartOf: { '@id': websiteId },
 			about: { '@type': 'Organization', name: organization },

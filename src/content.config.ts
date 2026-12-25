@@ -24,7 +24,17 @@ const experience = defineCollection({
 			skills: z.array(z.string()).default([]),
 			links: z.array(z.object({ label: z.string(), url: z.url() })).default([]),
 			/** From LinkedIn. The first opens the write-up; the rest follow the text. */
-			photos: z.array(z.object({ src: image(), alt: z.string(), caption: z.string() })).default([]),
+			photos: z
+				.array(
+					z.object({
+						src: image(),
+						alt: z.string(),
+						caption: z.string(),
+						/** Use this one for the link preview, where the first wouldn't survive the crop. */
+						preview: z.boolean().default(false),
+					}),
+				)
+				.default([]),
 		}),
 });
 
