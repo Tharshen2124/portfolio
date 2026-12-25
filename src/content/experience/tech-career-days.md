@@ -5,5 +5,5 @@ organization: Tech Career Days
 category: volunteer
 startDate: 2023-03-01
 endDate: 2023-04-30
-summary: Technical committee member for Tech Career Days.
+summary: Maintained the Tech Career Days website and set up the technical equipment for the event.
 ---

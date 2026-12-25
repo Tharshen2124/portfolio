@@ -14,6 +14,13 @@ links:
     url: https://www.itsociety.rocks/
   - label: Retirement post on LinkedIn
     url: https://www.linkedin.com/feed/update/urn:li:activity:7408734827035688960/
+photos:
+  - src: ../../assets/photos/it-society-executives.jpg
+    alt: "Tharshen with three other IT Society executives, standing against a white wall"
+    caption: "The 2025 executives"
+  - src: ../../assets/photos/it-society-handover.jpg
+    alt: "Committee members and students seated in a lecture hall"
+    caption: "At the end of my term"
 ---
 
 In 2025 I served as President of IT Society MMU Cyberjaya. It was the most challenging role I've held, and one of the most meaningful.
@@ -22,7 +29,7 @@ In 2025 I served as President of IT Society MMU Cyberjaya. It was the most chall
 
 - **Restructured** IT Society's organisational structure
 - Introduced two new divisions: **Marketing** and **Faculty Engagement**
-- Created the **Special Interest Groups** initiative, so members can go deeper into the topics they care about
+- Created the **Special Interest Groups** initiative, so members can go deeper into the topics they care about, and opened two new chapters, **DatAI** and **CyberChain**
 - Oversaw **6 divisional teams and 2 event teams**
 
 ## Advocating for students
@@ -38,6 +45,10 @@ We worked with Selangor-based tech communities such as **DevMalaysia** and **She
 ## Running the big events
 
 I managed the finances for the organisation and its major events: **CodeNection**, our hackathon, and **BarCamp Cyberjaya**. CodeNection 2025 had a RM 10,000 prize pool and 584+ registered participants. Its title sponsor was iFAST Global Hub AI, where I was interning at the time, and MoneyLion, my previous company, was the gold sponsor. BarCamp Cyberjaya 2025 had 217 sign-ups before the event.
+
+## Teaching React to 300+ participants
+
+In August 2025 I ran the frontend workshop for CodeNection and took **300+ participants** through the basics of React: JSX, state and rendering, hooks, choosing libraries and deploying. I hit a few errors live, which turned into a lesson on reading build output and browser console errors.
 
 ## What I learned
 

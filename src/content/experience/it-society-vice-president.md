@@ -1,6 +1,6 @@
 ---
-title: Vice President of Internal Affairs at IT Society MMU Cyberjaya
-role: Vice President of Internal Affairs
+title: Vice President at IT Society MMU Cyberjaya
+role: Vice President
 organization: IT Society MMU Cyberjaya
 category: volunteer
 startDate: 2024-02-01
@@ -11,9 +11,19 @@ skills: [Leadership, Web Architecture, Workshop Facilitation]
 links:
   - label: "Sustainability: Is It Teachable? (IT Society blog)"
     url: https://itsocietymmu.com/2025/03/13/sustainability-is-it-teachable-or-its-your-legacy-silly/
+photos:
+  - src: ../../assets/photos/it-society-committee.jpg
+    alt: "Sixteen IT Society committee members in blue society shirts, in a lecture hall"
+    caption: "The IT Society committee"
+  - src: ../../assets/photos/git-workshop.jpg
+    alt: "Tharshen holding a microphone and pointing at slides on a projector"
+    caption: "Running the Git & GitHub workshop at Agmo Space"
+  - src: ../../assets/photos/grab-visit.jpg
+    alt: "A large group of students and Grab employees posing in the Grab Malaysia office"
+    caption: "The industrial visit to Grab Malaysia"
 ---
 
-From February 2024 to January 2025 I was Vice President of Internal Affairs at IT Society MMU Cyberjaya. I supervised the Heads and Assistant Heads of Divisions, and I spent much of the year fixing a problem that had followed the society for a long time.
+From February 2024 to January 2025 I was Vice President at IT Society MMU Cyberjaya. I supervised the Heads and Assistant Heads of Divisions, and I spent much of the year fixing a problem that had followed the society for a long time.
 
 ## Stopping the yearly website rebuild
 

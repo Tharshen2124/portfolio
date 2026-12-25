@@ -25,7 +25,7 @@ export const GET: APIRoute = async () => {
 		'',
 		`> ${site.description}`,
 		'',
-		`${site.name} (Tharshen) is a Computer Science student at ${site.university.name} in Malaysia, looking for ${site.seeking} in ${site.location.region}, ${site.location.workModes}. Tharshen interned as a full stack engineer at iFAST Global Hub AI and as a web engineer at MoneyLion, led IT Society and Hackerspace MMU as President, and directed BarCamp Cyberjaya 2024. These days Tharshen is learning observability with OpenTelemetry and the VictoriaMetrics stack, and Kubernetes, through personal projects.`,
+		`${site.name} (Tharshen) is a backend software engineer at ${site.employer.name} in ${site.location.region}, Malaysia, who studied Computer Science at ${site.university.name}. Tharshen interned as a full stack engineer at iFAST Global Hub AI and as a web engineer at MoneyLion, led IT Society and Hackerspace MMU as President, and directed BarCamp Cyberjaya 2024. These days Tharshen is learning observability with OpenTelemetry and the VictoriaMetrics stack, and Kubernetes, through personal projects.`,
 		'',
 		`The home page (${absoluteUrl('/')}) holds the whole résumé. Each experience write-up has its own page under /experience/, and a plain-Markdown copy linked below.`,
 		'',
@@ -41,7 +41,7 @@ export const GET: APIRoute = async () => {
 		'',
 		...projects.map(
 			({ data }) =>
-				`- [${data.name}](${data.repo}): ${data.summary.replace(/\s+/g, ' ')} Stack: ${data.stack.join(', ')}.${data.site ? ` Live: ${data.site}` : ''}`,
+				`- ${data.repo ? `[${data.name}](${data.repo})` : data.name}: ${data.summary.replace(/\s+/g, ' ')} Stack: ${data.stack.join(', ')}.${data.site ? ` Live: ${data.site}` : ''}`,
 		),
 		'',
 		'## Education',

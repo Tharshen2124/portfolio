@@ -34,7 +34,7 @@ const {
 	themeColor,
 } = Astro.props;
 // The home page names what the site is; every other page leads with its own title.
-const pageTitle = title ? `${title} | ${site.title}` : `${site.title}: DevOps and SRE portfolio`;
+const pageTitle = title ? `${title} | ${site.title}` : `${site.title}: portfolio`;
 const canonicalURL = absoluteUrl(canonicalPath ?? pagePath(Astro.url));
 ---
 

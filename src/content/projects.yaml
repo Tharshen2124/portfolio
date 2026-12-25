@@ -1,15 +1,18 @@
-# Pinned GitHub repositories. `order` matches the pinned order on GitHub.
+# `order` follows the pinned order on GitHub, then the other projects from LinkedIn.
 - id: observability-victoriametrics
   order: 1
   name: Observability stack with VictoriaMetrics
-  startDate: 2026-03-15
+  startDate: 2026-04-01
   summary: >-
     A learning project for a full observability pipeline. A Go app instrumented with
     OpenTelemetry sends metrics, logs and traces through the OpenTelemetry Collector into
     VictoriaMetrics, VictoriaLogs and VictoriaTraces, with Grafana on top. Logs are also
-    archived to S3, provisioned with Terraform.
+    archived to S3 and move to Glacier-class storage after 20 days, provisioned with Terraform.
   stack: [Go, OpenTelemetry, VictoriaMetrics, Grafana, Terraform, AWS S3, Docker]
   repo: https://github.com/Tharshen2124/Observability-Project-Utilizing-VictoriaMetrics
+  image:
+    src: ../assets/photos/observability-architecture.jpg
+    alt: "Architecture diagram: a Go API sends telemetry through OpenTelemetry to VictoriaLogs, VictoriaTraces and VictoriaMetrics, read by Grafana, with logs archived to S3 and access through Cloudflare Tunnel"
 
 - id: show-and-tell-tracker
   order: 2
@@ -27,7 +30,7 @@
 - id: hackerspace-ecosystem
   order: 3
   name: Hackerspace Ecosystem
-  startDate: 2023-11-01
+  startDate: 2025-02-01
   summary: >-
     The rebuild of Hacktrack, the system Hackerspace MMU has used for 15 years to track
     members, projects and meetups. An API layer over the original Rails app, a Next.js
@@ -49,3 +52,32 @@
     cert-manager for TLS and Argo CD for GitOps.
   stack: [Go, Kubernetes, Envoy Gateway, cert-manager, Argo CD, HTMX]
   repo: https://github.com/Tharshen2124/k8s-platform-lab
+
+- id: devproin
+  order: 5
+  name: DevProIn
+  startDate: 2026-10-01
+  summary: >-
+    An app I built to quiz myself on system design and to look up the terms I hear at
+    meetups. It generates fact-checked quizzes, summarises each term with links to read
+    further, and grades how clearly I explain a concept out loud. Access is limited to me
+    and a few friends through Cloudflare Access.
+  stack: [Cloudflare Workers AI, Cloudflare Access, Tavily, Gemini, Claude Code]
+
+- id: strayos
+  order: 6
+  name: Strayos
+  startDate: 2024-07-01
+  summary: >-
+    An app for sharing photos and the location of stray pets on a map, so other people can
+    find them and see how they are doing.
+  stack: [Go, PostgreSQL]
+
+- id: pethub
+  order: 7
+  name: PetHub
+  startDate: 2023-07-01
+  summary: >-
+    A pet services web app where owners book appointments with groomers and vet clinics,
+    read pet news and talk in a forum. Admins manage users, providers and content.
+  stack: [Laravel, Next.js]

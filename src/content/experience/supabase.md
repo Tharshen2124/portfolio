@@ -1,8 +1,8 @@
 ---
-title: Student Volunteer at Supabase
+title: Student Volunteer at Supabase Kuala Lumpur
 role: Student Volunteer
-organization: Supabase
+organization: Supabase Kuala Lumpur
 category: volunteer
 startDate: 2024-11-01
-summary: Student volunteer with Supabase.
+summary: Manages the Luma and Instagram accounts, designs posters and helps set up registration.
 ---

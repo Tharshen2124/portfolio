@@ -5,18 +5,17 @@ export const site = {
 	url: 'https://tharshen.xyz',
 	locale: 'en_MY',
 	description:
-		'Computer Science student at Multimedia University looking for DevOps and SRE roles in Malaysia. Ex-intern at iFAST Global Hub AI and MoneyLion.',
-	jobTitle: 'Computer Science Student',
-	/** The roles Tharshen is applying for. */
-	seeking: 'DevOps and SRE roles',
+		'Backend software engineer at CARSOME in Malaysia. Computer Science at Multimedia University, ex-intern at iFAST Global Hub AI and MoneyLion.',
+	jobTitle: 'Associate, Software Engineering (Backend)',
+	employer: { name: 'CARSOME', url: 'https://www.carsome.my' },
 	location: {
-		region: 'Selangor',
+		region: 'Greater Kuala Lumpur',
 		country: 'Malaysia',
 		countryCode: 'MY',
-		workModes: 'on-site or hybrid',
 	},
 	university: { name: 'Multimedia University', url: 'https://www.mmu.edu.my' },
 	knowsAbout: [
+		'Backend Engineering',
 		'DevOps',
 		'Site Reliability Engineering',
 		'Observability',
