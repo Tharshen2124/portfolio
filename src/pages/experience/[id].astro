@@ -2,6 +2,7 @@
 /** One write-up: the role's details on the left, the story on the right. */
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
+import WriteupPhoto from '../../components/WriteupPhoto.astro';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import DateRange from '../../components/DateRange.astro';
 import ArrowLink from '../../components/ArrowLink.astro';
@@ -26,9 +27,10 @@ interface Props {
 }
 
 const { entry } = Astro.props;
-const { title, role, organization, startDate, endDate, location, summary, skills, links } =
+const { title, role, organization, startDate, endDate, location, summary, skills, links, photos } =
 	entry.data;
 const { Content } = await render(entry);
+const [leadPhoto, ...morePhotos] = photos;
 const listedIn = sectionFor(entry);
 ---
 
@@ -105,9 +107,19 @@ const listedIn = sectionFor(entry);
 		</aside>
 
 		<div class="writeup-body">
+			{leadPhoto && <WriteupPhoto photo={leadPhoto} priority />}
 			<div class="prose">
 				<Content />
 			</div>
+			{
+				morePhotos.length > 0 && (
+					<div class="writeup-photos">
+						{morePhotos.map((photo) => (
+							<WriteupPhoto photo={photo} />
+						))}
+					</div>
+				)
+			}
 			<p class="writeup-end">
 				<ArrowLink href={listedIn.path}>{listedIn.more}</ArrowLink>
 			</p>
@@ -228,6 +240,16 @@ const listedIn = sectionFor(entry);
 
 	.writeup-body {
 		grid-area: body;
+	}
+
+	.writeup-body > :global(.photo) {
+		margin-bottom: 2.5rem;
+	}
+
+	.writeup-photos {
+		display: grid;
+		gap: 2rem;
+		margin-top: 3rem;
 	}
 
 	.writeup-end {

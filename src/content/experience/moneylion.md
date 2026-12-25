@@ -5,35 +5,41 @@ organization: MoneyLion
 category: work
 startDate: 2024-03-01
 endDate: 2024-07-31
-location: Exchange TRX, Kuala Lumpur · Hybrid
-summary: Shipped features for MoneyLion's web app and design system, and researched Synthetic Monitoring and Core Web Vitals.
+location: Exchange TRX, Kuala Lumpur · On-site
+summary: Set up synthetic monitoring and source maps in Datadog, and restructured MoneyLion's web app to be easier to navigate and maintain.
 highlights:
-  - Built features and components for MoneyLion's React web app and its design system.
-  - Researched Synthetic Monitoring and Core Web Vitals, and worked on the app's performance.
-  - Fixed bugs and upgraded packages in a Kanban team of engineers, designers and managers.
-skills: [React.js, Frontend Engineering, Web Performance, Design Systems, Kanban]
+  - Implemented synthetic monitoring in Datadog, so the team can detect downtime of the MoneyLion web app.
+  - Uploaded Next.js source maps to Datadog through CI/CD, so engineers can trace errors to a branch, file and line number.
+  - Restructured the web app around Screaming Architecture, with clearer code ownership and easier navigation.
+skills: [React.js, Next.js, Datadog, CI/CD, Design Systems, Kanban]
 links:
   - label: "Our Internship Journey at MoneyLion (IT Society blog)"
     url: https://lnkd.in/g6j6KpdX
+photos:
+  - src: ../../assets/photos/moneylion-web-team.jpg
+    alt: "Tharshen with the MoneyLion web team under the MoneyLion sign in the office"
+    caption: "With the web team"
+  - src: ../../assets/photos/moneylion-farewell.jpg
+    alt: "Tharshen and three colleagues under the MoneyLion sign"
+    caption: "At the end of the internship"
 ---
 
-My first internship was as a Web Engineer Intern at MoneyLion, from March to July 2024, working hybrid out of Exchange TRX in Kuala Lumpur. I worked on MoneyLion's **web app** and its **design system**.
+My first internship was as a Web Engineer Intern at MoneyLion, from March to July 2024, working out of Exchange TRX in Kuala Lumpur. I worked on MoneyLion's **web app** and its **design system**.
 
-## Day-to-day engineering
+## Reliability
 
-- Built new features and components for the web app and the design system
-- Improved performance and optimised the codebase for both
-- Fixed bugs and errors as they came up
-- Upgraded packages for the web app
+- Implemented **synthetic monitoring** in **Datadog**: scripted checks that let the team detect downtime of the web app
+- Uploaded the **Next.js source maps** to Datadog through the CI/CD pipeline, so engineers could trace an error to its git branch, file and line number and spend less time debugging
 
-## Research
+I also researched **Core Web Vitals**, the metrics that measure how fast and stable a page feels to real users.
 
-I worked on two research pieces:
+## The codebase
 
-1. **Synthetic Monitoring**: running scripted checks against the product to catch problems before users do.
-2. **Addressing Core Web Vitals**: understanding and improving the metrics that measure how fast and stable a page feels to real users.
+- Restructured the web app using the **Screaming Architecture** principle, splitting code and ownership into modules so it was easier to navigate and maintain
+- Upgraded packages and refactored code on the web app
+- Updated components in the MoneyLion Design System and fixed bugs
 
-Looking back, these two topics were probably my first steps toward the reliability and observability work I'm most interested in now.
+Looking back, this work was probably my first step toward the reliability and observability work I'm most interested in now.
 
 ## Working with a product team
 

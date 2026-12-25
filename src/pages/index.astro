@@ -38,7 +38,7 @@ const jsonLd = graph(
 		'@type': 'ProfilePage',
 		'@id': `${site.url}/#profile`,
 		url: site.url,
-		name: `${site.title}: DevOps and SRE portfolio`,
+		name: `${site.title}: portfolio`,
 		description,
 		inLanguage: 'en',
 		isPartOf: { '@id': websiteId },
@@ -49,7 +49,7 @@ const jsonLd = graph(
 		'@type': 'SoftwareSourceCode',
 		name: data.name,
 		description: data.summary,
-		codeRepository: data.repo,
+		...(data.repo && { codeRepository: data.repo }),
 		...(data.site && { url: data.site }),
 		keywords: data.stack.join(', '),
 		dateCreated: month(data.startDate),
@@ -74,14 +74,14 @@ const jsonLd = graph(
 					fit="cover"
 				/>
 				<p class="about-text">
-					I’m a Computer Science student at {site.university.name}, working towards DevOps and site
-					reliability engineering. I’ve interned as a web engineer at <a
+					I’m a backend software engineer at {site.employer.name}. I studied Computer
+					Science at {site.university.name} and interned as a web engineer at <a
 						class="inline-link"
 						href="/experience/moneylion">MoneyLion</a
 					> and as a full stack engineer at <a class="inline-link" href="/experience/ifast-global-hub-ai"
 						>iFAST Global Hub AI</a
-					>. These days I’m learning observability and Kubernetes through my own projects, and I write about
-					what I learn. At university I led <a class="inline-link" href="/experience/it-society-president"
+					>. Outside work I’m learning observability and Kubernetes through my own projects, and I write
+					about what I learn. At university I led <a class="inline-link" href="/experience/it-society-president"
 						>IT Society</a
 					> and <a class="inline-link" href="/experience/hackerspace-mmu-president">Hackerspace MMU</a> as
 					President, and directed <a class="inline-link" href="/experience/barcamp-cyberjaya-2024"
@@ -95,13 +95,13 @@ const jsonLd = graph(
 					<dd>{site.name}</dd>
 				</div>
 				<div>
-					<dt>Looking for</dt>
-					<dd>{site.seeking[0].toUpperCase() + site.seeking.slice(1)}</dd>
+					<dt>Current role</dt>
+					<dd>{site.jobTitle}, {site.employer.name}</dd>
 				</div>
 				<div>
 					<dt>Location</dt>
 					<dd>
-						{site.location.region}, {site.location.country}, open to {site.location.workModes} work
+						{site.location.region}, {site.location.country}
 					</dd>
 				</div>
 				<div>
@@ -143,7 +143,7 @@ const jsonLd = graph(
 									) : (
 										<p class="entry-text">{summary}</p>
 									)}
-									<p class="entry-tags">{skills.join(', ')}</p>
+									{skills.length > 0 && <p class="entry-tags">{skills.join(', ')}</p>}
 								</div>
 							</li>
 						);
@@ -164,10 +164,21 @@ const jsonLd = graph(
 								<h3 class="entry-title">{data.name}</h3>
 								<p class="entry-text">{data.summary}</p>
 								<p class="entry-tags">{data.stack.join(', ')}</p>
+								{data.image && (
+									<Image
+										class="project-image no-print"
+										src={data.image.src}
+										alt={data.image.alt}
+										widths={[480, 800, 1280]}
+										sizes="(min-width: 40rem) 36rem, 100vw"
+									/>
+								)}
 								<p class="entry-links">
-									<ArrowLink href={data.repo} context={`of ${data.name}`}>
-										See the code
-									</ArrowLink>
+									{data.repo && (
+										<ArrowLink href={data.repo} context={`of ${data.name}`}>
+											See the code
+										</ArrowLink>
+									)}
 									{data.site && (
 										<ArrowLink href={data.site} context={`of ${data.name}`}>
 											Open the live site
@@ -224,24 +235,27 @@ const jsonLd = graph(
 				<ul class="entries entries--compact">
 					{
 						otherVolunteering.map((entry) => {
-							const { role, organization, startDate, endDate } = entry.data;
+							const { role, organization, startDate, endDate, summary } = entry.data;
 							const href = experienceHref(entry);
 							return (
 								<li class="entry">
 									<p class="entry-when">
 										<DateRange start={startDate} end={endDate} />
 									</p>
-									<p class="entry-text">
-										{href ? (
-											<ArrowLink href={href} inline>
-												{role}, {organization}
-											</ArrowLink>
-										) : (
-											<>
-												{role}, {organization}
-											</>
-										)}
-									</p>
+									<div>
+										<p class="entry-text">
+											{href ? (
+												<ArrowLink href={href} inline>
+													{role}, {organization}
+												</ArrowLink>
+											) : (
+												<>
+													{role}, {organization}
+												</>
+											)}
+										</p>
+										<p class="entry-note">{summary}</p>
+									</div>
 								</li>
 							);
 						})
@@ -357,8 +371,7 @@ const jsonLd = graph(
 
 		<Section id="contact" title="Contact">
 			<p class="contact-text">
-				I’m looking for {site.seeking} in {site.location.region}, {site.location.workModes}. The quickest way
-				to reach me is a message on LinkedIn.
+				The quickest way to reach me is a message on LinkedIn.
 			</p>
 			<p class="contact-action">
 				<a class="button" href={site.links.linkedin} target="_blank" rel="noopener">
@@ -416,6 +429,19 @@ const jsonLd = graph(
 	/* Roles at one organisation sit closer together than separate entries. */
 	.entries--group {
 		gap: 2rem;
+	}
+
+	.entry-note {
+		max-width: 62ch;
+		color: var(--muted);
+		font-size: var(--text-meta);
+	}
+
+	.project-image {
+		width: min(100%, 36rem);
+		margin-top: 1rem;
+		border: 1px solid var(--line);
+		border-radius: 0.5rem;
 	}
 
 	.contact-text {

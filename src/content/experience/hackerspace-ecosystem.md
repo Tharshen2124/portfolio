@@ -11,6 +11,13 @@ links:
     url: https://hackerspacemmu.rocks/
   - label: Launch post on LinkedIn
     url: https://www.linkedin.com/feed/update/urn:li:activity:7467619355485319170/
+photos:
+  - src: ../../assets/photos/hacktrack-architecture.jpg
+    alt: "Diagram of the system: membership form, spreadsheet and Apps Script, the Rails API and database, the web app, the Discord bot and the static website"
+    caption: "How the pieces fit together"
+  - src: ../../assets/photos/hacktrack-talk.jpg
+    alt: "Tharshen pointing at the architecture diagram on a projector screen"
+    caption: "Presenting the architecture at Agmo Space"
 ---
 
 For 15 years, Hackerspace MMU has used **Hacktrack** to track members, their project progress, meetups and hackathons. It started as a Ruby on Rails tutorial project from our lecturer, Willie Poh. The system worked, but member data lived in two places: the Hacktrack database and a Google Sheet. Syncing them was 100% manual, so every new member meant duplicated work and plenty of room for mistakes.

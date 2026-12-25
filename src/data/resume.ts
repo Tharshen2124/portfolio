@@ -16,7 +16,7 @@ export const education: Education[] = [
 		degree: 'Bachelor of Computer Science',
 		school: 'Multimedia University',
 		startDate: new Date('2024-08-01'),
-		endDate: new Date('2026-08-01'),
+		endDate: new Date('2026-10-01'),
 		grade: 'CGPA 3.98',
 	},
 	{
@@ -25,6 +25,13 @@ export const education: Education[] = [
 		startDate: new Date('2022-05-01'),
 		endDate: new Date('2024-07-01'),
 		grade: 'CGPA 3.96',
+	},
+	{
+		degree: 'SPM, Science stream',
+		school: 'SMK Damansara Utama',
+		startDate: new Date('2017-01-01'),
+		endDate: new Date('2023-03-01'),
+		grade: '8As 1B',
 	},
 ];
 
@@ -70,6 +77,18 @@ export interface Certificate {
 
 export const certificates: Certificate[] = [
 	{
+		name: 'Implement Load Balancing on Compute Engine',
+		issuer: 'Google Cloud Skills Boost',
+		date: new Date('2026-11-01'),
+		url: 'https://www.credly.com/badges/baefc382-bbc0-4777-ab62-c9e77c61afc4/public_url',
+	},
+	{
+		name: 'Introduction to AWS Identity and Access Management (IAM)',
+		issuer: 'Amazon Web Services',
+		date: new Date('2026-10-01'),
+		url: 'https://skillbuilder.aws/learn/XFPX3M7HAQ/introduction-to-aws-identity-and-access-management-iam/DQJ3N5QRRU',
+	},
+	{
 		name: 'Claude Code 101',
 		issuer: 'Anthropic',
 		date: new Date('2026-06-01'),
@@ -112,6 +131,12 @@ export const certificates: Certificate[] = [
 		url: 'https://www.datacamp.com/completed/statement-of-accomplishment/course/cba4416844631d9db792062ef11b16d25e87ee60',
 	},
 	{
+		name: 'Create High-Fidelity Designs and Prototypes in Figma',
+		issuer: 'Coursera',
+		date: new Date('2023-09-01'),
+		url: 'https://www.coursera.org/account/accomplishments/certificate/6P63E3NWAQTH',
+	},
+	{
 		name: 'Getting Started with MongoDB Atlas',
 		issuer: 'MongoDB',
 		date: new Date('2023-09-01'),
@@ -124,10 +149,28 @@ export const certificates: Certificate[] = [
 		url: 'https://www.coursera.org/account/accomplishments/certificate/6ES6ZRT93FBB',
 	},
 	{
+		name: 'Build Wireframes and Low-Fidelity Prototypes',
+		issuer: 'Coursera',
+		date: new Date('2023-04-01'),
+		url: 'https://www.coursera.org/account/accomplishments/certificate/Z25WQVUKTLLU',
+	},
+	{
+		name: 'Start the UX Design Process: Empathize, Define, and Ideate',
+		issuer: 'Coursera',
+		date: new Date('2023-03-01'),
+		url: 'https://www.coursera.org/account/accomplishments/certificate/DQNYTL23XEW5',
+	},
+	{
 		name: 'Foundations of User Experience (UX) Design',
 		issuer: 'Coursera',
 		date: new Date('2023-03-01'),
 		url: 'https://www.coursera.org/account/accomplishments/certificate/MPQ4LZANGSK5',
+	},
+	{
+		name: 'Learn CSS Course',
+		issuer: 'Codecademy',
+		date: new Date('2022-07-01'),
+		url: 'https://www.codecademy.com/profiles/Tharshen/certificates/9a5bb1fc45b4281af1fffec93b0aaf05',
 	},
 ];
 
@@ -144,12 +187,12 @@ export const skills: { group: string; items: string[] }[] = [
 			'Envoy Gateway',
 			'cert-manager',
 			'Cloudflare Tunnel',
-			'CI/CD pipelines',
+			'GitLab CI',
 		],
 	},
 	{
 		group: 'Observability',
-		items: ['OpenTelemetry', 'VictoriaMetrics', 'VictoriaLogs', 'VictoriaTraces', 'Grafana'],
+		items: ['OpenTelemetry', 'VictoriaMetrics', 'VictoriaLogs', 'VictoriaTraces', 'Grafana', 'Datadog'],
 	},
 	{
 		group: 'Software',
@@ -161,6 +204,7 @@ export const skills: { group: string; items: string[] }[] = [
 			'React',
 			'Next.js',
 			'Ruby on Rails',
+			'Playwright',
 		],
 	},
 ];

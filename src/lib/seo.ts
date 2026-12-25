@@ -32,10 +32,9 @@ export function personSchema(image?: string): JsonLd {
 		...(image && { image }),
 		description: site.description,
 		jobTitle: site.jobTitle,
-		affiliation: { '@type': 'CollegeOrUniversity', ...site.university },
-		// The diploma is finished, so MMU is also where Tharshen is an alumnus.
+		worksFor: { '@type': 'Organization', ...site.employer },
 		alumniOf: { '@type': 'CollegeOrUniversity', ...site.university },
-		hasCredential: education.map(({ degree, school }) => ({
+		hasCredential: education.filter(({ school }) => school === site.university.name).map(({ degree, school }) => ({
 			'@type': 'EducationalOccupationalCredential',
 			name: degree,
 			credentialCategory: degree.startsWith('Bachelor') ? 'degree' : 'diploma',
@@ -88,7 +87,7 @@ export const previewImage = {
 	url: absoluteUrl('/og-image.jpg'),
 	width: 1200,
 	height: 630,
-	alt: '“Hi! I’m Tharshen.” and a line about the DevOps and SRE roles he wants, above a glowing brown figure',
+	alt: '“Hi! I’m Tharshen.” and a line about his work as a backend software engineer, above a glowing brown figure',
 };
 
 /** Square avatar used for the Person schema. */
