@@ -1,5 +1,5 @@
-// Screenshots the home page's hero into public/og-image.jpg, the link-preview
-// card. Start the dev server first: `astro dev --background`.
+// Screenshots the home page's hero into src/assets/og-image.jpg, the link-preview
+// card, laid out side by side with big text so it reads at thumbnail size. Start the dev server first: `astro dev --background`.
 //
 // Drives headless Chrome over the DevTools protocol so it can ask for reduced
 // motion (the figure is drawn in place, with no rise), wait until the figure
@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const url = process.env.OG_URL ?? 'http://localhost:4321/';
-const out = fileURLToPath(new URL('../public/og-image.jpg', import.meta.url));
+const out = fileURLToPath(new URL('../src/assets/og-image.jpg', import.meta.url));
 const port = 9333;
 
 const chrome = [
@@ -80,12 +80,19 @@ try {
 		state = await evaluate(`document.querySelector('[data-figure]')?.dataset.state`);
 	}
 	if (state !== 'ready') console.warn(`The figure is "${state}", not drawn in 3D; shooting it anyway.`);
-	// The card is the hero alone: no header bar, and the hero fills the frame.
+	// The card is the hero alone, its text on the left and the figure on the right,
+	// with only the first sentence of the line under the title.
 	// The figure re-frames itself when its host changes size.
 	await evaluate(`(() => {
 		const style = document.createElement('style');
-		style.textContent = '.site-header { display: none !important; } .hero { margin-top: 0 !important; min-height: 100svh !important; }';
+		style.textContent = '.site-header { display: none !important; } .hero { margin-top: 0 !important; min-height: 100svh !important; }'
+			+ '.hero .figure { inset: -180px -60px 0 540px; }'
+			+ '.hero .hello { inset: 0 auto 0 72px; width: 640px; height: 100%; padding: 0; align-items: flex-start; justify-content: center; text-align: left; }'
+			+ '.hero .hello-title { max-width: none; font-size: 112px; }'
+			+ '.hero .hello-lede { max-width: 520px; margin-top: 32px; font-size: 42px; line-height: 1.25; }';
 		document.head.append(style);
+		const lede = document.querySelector('.hello-lede');
+		lede.textContent = lede.textContent.trim().split('. ')[0];
 	})()`);
 	await evaluate(`document.fonts.ready.then(() => document.querySelector('astro-dev-toolbar')?.remove())`);
 	await sleep(800);

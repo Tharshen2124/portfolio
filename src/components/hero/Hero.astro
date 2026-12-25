@@ -75,16 +75,27 @@ import { site } from '../../data/site';
 	const host = document.querySelector<HTMLElement>('[data-figure]');
 	const stage = host?.closest<HTMLElement>('[data-hero]') ?? host;
 
-	// Three.js only loads where WebGL 2 can run; everywhere else gets the still.
-	const probe = document.createElement('canvas').getContext('webgl2');
-	probe?.getExtension('WEBGL_lose_context')?.loseContext();
+	function start(host: HTMLElement, stage: HTMLElement) {
+		// Three.js only loads where WebGL 2 can run; everywhere else gets the still.
+		// The figure then draws with this same context, as making one is slow.
+		const context = host.querySelector('canvas')?.getContext('webgl2', {
+			alpha: true,
+			antialias: true,
+			powerPreference: 'high-performance',
+		});
+		if (!context) {
+			host.dataset.state = 'fallback';
+			return;
+		}
+		import('../../lib/figure/figure')
+			.then(({ mountFigure }) => mountFigure(host, stage, context))
+			.catch(() => (host.dataset.state = 'fallback'));
+	}
 
+	// The text comes first: the figure waits for a quiet moment, but not for long.
 	if (host && stage) {
-		if (!probe) host.dataset.state = 'fallback';
-		else
-			import('../../lib/figure/figure')
-				.then(({ mountFigure }) => mountFigure(host, stage))
-				.catch(() => (host.dataset.state = 'fallback'));
+		if ('requestIdleCallback' in window) requestIdleCallback(() => start(host, stage), { timeout: 600 });
+		else setTimeout(() => start(host, stage), 100);
 	}
 </script>
 

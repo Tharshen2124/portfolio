@@ -11,6 +11,8 @@ export default defineConfig({
 	trailingSlash: 'never',
 	build: {
 		format: 'file',
+		// About 3 kB gzipped: cheaper in the page than as a request that holds up the first paint.
+		inlineStylesheets: 'always',
 	},
 	integrations: [sitemap()],
 	vite: {

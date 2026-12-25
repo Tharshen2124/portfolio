@@ -67,7 +67,7 @@ function welded(geometry: BufferGeometry) {
 }
 
 function headGeometry() {
-	const geometry = welded(new SphereGeometry(1, 144, 108));
+	const geometry = welded(new SphereGeometry(1, 96, 72));
 	const position = geometry.getAttribute('position');
 	const s = new Vector3();
 	const p = new Vector3();
@@ -97,7 +97,7 @@ const PROFILE: [number, number][] = [
 function torsoGeometry() {
 	const curve = new SplineCurve(PROFILE.map(([r, y]) => new Vector2(r, y)));
 	// phiStart = PI puts the lathe's seam at the back.
-	const geometry = welded(new LatheGeometry(curve.getSpacedPoints(180), 160, Math.PI, Math.PI * 2));
+	const geometry = welded(new LatheGeometry(curve.getSpacedPoints(100), 96, Math.PI, Math.PI * 2));
 	const position = geometry.getAttribute('position');
 	for (let i = 0; i < position.count; i++) {
 		// A round neck flattening into a chest that is wider than it is deep.
@@ -169,27 +169,37 @@ function cssColour(name: string, fallback: [number, number, number]) {
 	return new Vector3(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
 }
 
+/** Lets the browser handle input and paint before the next piece of set-up. */
+const breathe = () => new Promise<void>((resolve) => setTimeout(resolve));
+
 // --- Mount -------------------------------------------------------------------
 
 /**
  * Draws the figure into the host's canvas and starts it watching the pointer.
  * Sets `data-state` on the host: `ready` after the first frame, `fallback`
  * when WebGL is unavailable (the host then shows its still picture).
- * Returns a function that stops and frees everything.
+ * Sets up in short steps, so a slow phone still scrolls and taps meanwhile.
+ * Resolves to a function that stops and frees everything.
  */
-export function mountFigure(host: HTMLElement, stage: HTMLElement = host): () => void {
-	const canvas = host.querySelector('canvas');
-	if (!canvas) return () => {};
+export async function mountFigure(
+	host: HTMLElement,
+	stage: HTMLElement,
+	context: WebGL2RenderingContext,
+): Promise<() => void> {
+	const canvas = context.canvas as HTMLCanvasElement;
+	await breathe();
 
 	let renderer: WebGLRenderer;
 	try {
-		renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+		renderer = new WebGLRenderer({ canvas, context, antialias: true, alpha: true });
 	} catch {
 		host.dataset.state = 'fallback';
 		return () => {};
 	}
 	renderer.setClearColor(0x000000, 0);
 	renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+	await breathe();
 
 	const scene = new Scene();
 	const camera = new PerspectiveCamera(FOV, 1, 0.1, 100);
@@ -221,6 +231,7 @@ export function mountFigure(host: HTMLElement, stage: HTMLElement = host): () =>
 	torso.position.z = PIVOT.z;
 	torso.renderOrder = 0;
 
+	await breathe();
 	const head = new Mesh(headGeometry(), material(headUniforms, { HEAD: '' }));
 	head.position.copy(PIVOT).negate();
 	head.renderOrder = 1;
@@ -316,7 +327,7 @@ export function mountFigure(host: HTMLElement, stage: HTMLElement = host): () =>
 		torso.scale.x = 1 + breath * 0.004;
 		// Fade the finished picture, not each mesh: a see-through head would show
 		// the top of the neck inside it.
-		canvas!.style.opacity = String(reduced ? 1 : clamp01((t - 0.1) / 0.8));
+		canvas.style.opacity = String(reduced ? 1 : clamp01((t - 0.1) / 0.8));
 		shared.uTime.value = reduced ? 0 : t;
 
 		// Where to look: the pointer, or a slow look around when there is none.
@@ -395,20 +406,9 @@ export function mountFigure(host: HTMLElement, stage: HTMLElement = host): () =>
 		}
 	};
 
-	const resize = new ResizeObserver(() => {
-		frame();
-		if (!running) tick(performance.now());
-	});
-	resize.observe(host);
-	const visibility = new IntersectionObserver(([entry]) => {
-		onScreen = entry.isIntersecting;
-		sync();
-	});
-	visibility.observe(host);
-	document.addEventListener('visibilitychange', sync);
-
 	const onLost = (e: Event) => {
 		e.preventDefault();
+		failed = true;
 		host.dataset.state = 'fallback';
 		onScreen = false;
 		sync();
@@ -424,7 +424,23 @@ export function mountFigure(host: HTMLElement, stage: HTMLElement = host): () =>
 		sync();
 	};
 
+	// Compiles the shaders off the main thread where the browser can.
+	await breathe();
 	frame();
+	await renderer.compileAsync(scene, camera);
+
+	const resize = new ResizeObserver(() => {
+		frame();
+		if (!running && !failed) tick(performance.now());
+	});
+	resize.observe(host);
+	const visibility = new IntersectionObserver(([entry]) => {
+		onScreen = entry.isIntersecting && !failed;
+		sync();
+	});
+	visibility.observe(host);
+	document.addEventListener('visibilitychange', sync);
+
 	sync();
 
 	return () => {
