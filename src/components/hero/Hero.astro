@@ -1,58 +1,24 @@
 ---
 /**
- * The first screen: a big hello, one line on what Tharshen does,
- * and a glowing figure rising from the bottom of the screen that turns its
- * head to follow the cursor.
+ * The first screen: a big hello, one line on what Tharshen does, and a
+ * leather-bound book floating under it. Drag it to turn it round; click it and
+ * it opens at a page with the quote below.
  */
 import { site } from '../../data/site';
+
+const book = {
+	title: 'A Long Story',
+	author: site.name,
+	spineAuthor: site.shortName,
+	imprint: new URL(site.url).hostname,
+	quote:
+		'I can write a long story but to summarise things, I will always try to do the best I can in the things I do.',
+};
 ---
 
 <section class="hero" data-hero aria-labelledby="hero-title">
-	<div class="figure" data-figure role="img" aria-label="A glowing figure whose head turns to follow your cursor">
-		<canvas class="figure-canvas" aria-hidden="true"></canvas>
-
-		{/* The still picture, for when WebGL can't run. */}
-		<svg class="figure-still" viewBox="0 0 600 582" aria-hidden="true" focusable="false">
-			<defs>
-				<linearGradient id="still-head" x1="0" y1="0" x2="0" y2="1">
-					<stop offset="0" stop-color="#6b4033"></stop>
-					<stop offset="0.45" stop-color="#a8653b"></stop>
-					<stop offset="0.78" stop-color="#cd8549"></stop>
-					<stop offset="1" stop-color="#efb562"></stop>
-				</linearGradient>
-				<linearGradient id="still-body" x1="0" y1="0" x2="0" y2="1">
-					<stop offset="0" stop-color="#d6955a"></stop>
-					<stop offset="0.3" stop-color="#b97240"></stop>
-					<stop offset="0.55" stop-color="#8a5636"></stop>
-					<stop offset="0.8" stop-color="#b98455"></stop>
-					<stop offset="1" stop-color="#f1d6b8" stop-opacity="0"></stop>
-				</linearGradient>
-				<filter id="still-soft" x="-10%" y="-10%" width="120%" height="120%">
-					<feGaussianBlur stdDeviation="3"></feGaussianBlur>
-				</filter>
-				<filter id="still-glow" x="-100%" y="-100%" width="300%" height="300%">
-					<feGaussianBlur stdDeviation="4" result="blur"></feGaussianBlur>
-					<feMerge>
-						<feMergeNode in="blur"></feMergeNode>
-						<feMergeNode in="SourceGraphic"></feMergeNode>
-					</feMerge>
-				</filter>
-			</defs>
-			<g filter="url(#still-soft)">
-				<path
-					fill="url(#still-body)"
-					d="M248 230 L248 320 C250 345 225 368 185 378 C150 388 105 405 78 420 C55 433 40 460 38 490 L38 582 L562 582 L562 490 C560 460 545 433 522 420 C495 405 450 388 415 378 C375 368 350 345 352 320 L352 230 Z"
-				></path>
-				<path
-					fill="url(#still-head)"
-					d="M300 0 C357 0 400 45 400 115 C400 185 365 238 335 268 C322 281 312 286 300 286 C288 286 278 281 265 268 C235 238 200 185 200 115 C200 45 243 0 300 0 Z"
-				></path>
-			</g>
-			<g fill="#fff" filter="url(#still-glow)">
-				<ellipse cx="258" cy="153" rx="14" ry="19"></ellipse>
-				<ellipse cx="342" cy="153" rx="14" ry="19"></ellipse>
-			</g>
-		</svg>
+	<div class="book" data-book data-text={JSON.stringify(book)}>
+		<canvas class="book-canvas" aria-hidden="true"></canvas>
 	</div>
 
 	<div class="hello">
@@ -62,137 +28,179 @@ import { site } from '../../data/site';
 			and interned at iFAST Global Hub AI and MoneyLion.
 		</p>
 	</div>
+
+	<div class="book-space" data-book-space>
+		{/* The still picture, for when WebGL can't run. */}
+		<svg class="book-still" viewBox="0 0 230 310" aria-hidden="true" focusable="false">
+			<path d="M18 8h196a6 6 0 0 1 6 6v286H18z" fill="#ead9b6"></path>
+			<rect x="6" y="4" width="208" height="298" rx="5" fill="#5b2417"></rect>
+			<path d="M22 4v298" stroke="#37120a" stroke-width="3"></path>
+			<g fill="none" stroke="#d9ab5c">
+				<rect x="32" y="16" width="170" height="274" stroke-width="2"></rect>
+				<rect x="38" y="22" width="158" height="262"></rect>
+				<path d="M117 128l9 23 23 9-23 9-9 23-9-23-23-9 23-9z" fill="#d9ab5c"></path>
+				<circle cx="117" cy="160" r="38"></circle>
+			</g>
+			<g fill="#d9ab5c" text-anchor="middle" font-family="var(--font-book), Georgia, serif">
+				<text x="117" y="84" font-size="24" font-weight="600">{book.title}</text>
+				<text x="117" y="248" font-size="12">{book.author}</text>
+			</g>
+		</svg>
+	</div>
+
+	<div class="book-foot">
+		<p class="book-quote" id="book-quote" data-book-quote hidden>{book.quote}</p>
+	</div>
 </section>
 
 <noscript>
 	<style is:inline>
-		[data-figure] canvas { display: none; }
-		[data-figure] svg { display: block; }
+		.hero .book-still, .hero .book-quote[hidden] { display: block; }
 	</style>
 </noscript>
 
 <script>
-	const host = document.querySelector<HTMLElement>('[data-figure]');
-	const stage = host?.closest<HTMLElement>('[data-hero]') ?? host;
+	const host = document.querySelector<HTMLElement>('[data-book]');
 
-	function start(host: HTMLElement, stage: HTMLElement) {
+	function start(host: HTMLElement) {
+		const find = <T extends HTMLElement>(name: string) => document.querySelector<T>(`[data-book-${name}]`)!;
+		const quote = find('quote');
+		const fallback = () => {
+			host.dataset.state = 'fallback';
+			quote.hidden = false;
+		};
 		// Three.js only loads where WebGL 2 can run; everywhere else gets the still.
-		// The figure then draws with this same context, as making one is slow.
+		// The book then draws with this same context, as making one is slow.
 		const context = host.querySelector('canvas')?.getContext('webgl2', {
 			alpha: true,
 			antialias: true,
 			powerPreference: 'high-performance',
+			// Drawn on the CPU the book would crawl and hold up the page: show the still.
+			failIfMajorPerformanceCaveat: true,
 		});
-		if (!context) {
-			host.dataset.state = 'fallback';
-			return;
-		}
-		import('../../lib/figure/figure')
-			.then(({ mountFigure }) => mountFigure(host, stage, context))
-			.catch(() => (host.dataset.state = 'fallback'));
+		if (!context) return fallback();
+		import('../../lib/book/book')
+			.then(({ mountBook }) =>
+				mountBook(
+					{ host, space: find('space'), quote },
+					context,
+					JSON.parse(host.dataset.text!),
+				),
+			)
+			.catch(fallback);
 	}
 
-	// The text comes first: the figure waits for a quiet moment, but not for long.
-	if (host && stage) {
-		if ('requestIdleCallback' in window) requestIdleCallback(() => start(host, stage), { timeout: 600 });
-		else setTimeout(() => start(host, stage), 100);
+	// The text comes first: the book waits for a quiet moment, but not for long.
+	if (host) {
+		if ('requestIdleCallback' in window) requestIdleCallback(() => start(host), { timeout: 600 });
+		else setTimeout(() => start(host), 100);
 	}
 </script>
 
 <style>
-	/*
-	 * Where the crown and head sit, as fractions of the screen. The script sets
-	 * the exact values from the 3D framing; these match it for the still picture.
-	 */
+	/* The hello, then the book in whatever room is left. */
 	.hero {
-		--crown: 40%;
-		--head-y: 53%;
-		--head-r: 13svh;
 		position: relative;
 		isolation: isolate;
-		/* The first screen under the fixed header, but never so short that the
-		   title and its line can't fit above the head. */
+		display: flex;
+		flex-direction: column;
+		/* The first screen under the fixed header, but never too short for the book. */
 		margin-top: var(--header-h);
 		min-height: calc(100vh - var(--header-h));
 		min-height: max(calc(100svh - var(--header-h)), 36rem);
 		overflow: clip;
 	}
 
-	@media (max-aspect-ratio: 17 / 20) {
-		.hero {
-			--crown: 48%;
-			--head-y: 59%;
-			--head-r: 11svh;
-		}
-	}
-
-	.figure {
+	/* The canvas is the whole hero, so the open book has room to spread. */
+	.book {
 		position: absolute;
 		inset: 0;
 	}
 
-	/* A faint warm light behind the head, so the figure reads as giving off glow. */
-	.figure::before {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: radial-gradient(
-			circle at 50% var(--head-y),
-			rgb(232 150 84 / 0.14),
-			rgb(240 178 120 / 0.06) calc(var(--head-r) * 1.6),
-			transparent calc(var(--head-r) * 3)
-		);
-		pointer-events: none;
-	}
-
-	.figure-canvas {
+	.book-canvas {
 		position: absolute;
 		inset: 0;
 		display: block;
 		width: 100%;
 		height: 100%;
-		/* The figure dissolves into the floor: a smoothstep over the bottom 12%. */
-		mask-image: linear-gradient(
-			to top,
-			transparent,
-			rgb(0 0 0 / 0.156) 3%,
-			rgb(0 0 0 / 0.5) 6%,
-			rgb(0 0 0 / 0.844) 9%,
-			#000 12%
-		);
+		/* A sideways swipe turns the book; an upward one still scrolls the page. */
+		touch-action: pan-y;
 	}
 
-	.figure-still {
+	.book-space {
+		position: relative;
+		flex: 1;
+		min-height: 18rem;
+		pointer-events: none;
+	}
+
+	.book-still {
 		display: none;
 		position: absolute;
-		bottom: 0;
-		left: 50%;
-		height: calc(100% - var(--crown));
-		width: auto;
-		aspect-ratio: 600 / 582;
-		max-width: none;
-		transform: translateX(-50%);
+		inset: 5% 0;
+		width: 100%;
+		height: 90%;
 	}
 
-	.figure[data-state='fallback'] .figure-canvas {
+	.book-foot {
+		position: relative;
+		padding: 0 var(--gutter) clamp(0.75rem, 2.5svh, 1.75rem);
+		text-align: center;
+		pointer-events: none;
+	}
+
+	/* The book itself takes keyboard focus; the ring goes round it, not the whole row. */
+	.book-space:focus-visible {
+		outline: none;
+	}
+
+	.book-space:focus-visible::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		width: min(24rem, 90%);
+		margin-inline: auto;
+		border-radius: 0.5rem;
+		outline: 2px solid var(--accent);
+	}
+
+	.book-space[aria-expanded='true']:focus-visible::after {
+		width: min(48rem, 96%);
+	}
+
+	.book-quote {
+		max-width: 34rem;
+		margin-inline: auto;
+		font-size: var(--text-lead);
+		line-height: 1.35;
+		text-wrap: balance;
+		pointer-events: auto;
+	}
+
+	/* The page in the book shows it; here it's only for screen readers. */
+	.hero:has([data-state='ready']) .book-quote {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	.hero:has([data-state='fallback']) .book-canvas {
 		display: none;
 	}
 
-	.figure[data-state='fallback'] .figure-still {
+	.hero:has([data-state='fallback']) .book-still {
 		display: block;
 	}
 
-	/* The title and its line fill the space above the crown and sit just over it. */
 	.hello {
-		position: absolute;
-		inset: 0 0 auto;
+		position: relative;
 		z-index: 1;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		justify-content: flex-end;
-		height: var(--crown);
-		padding: 1rem var(--gutter) clamp(1.25rem, 6svh, 4rem);
+		padding: clamp(1.5rem, 6svh, 4rem) var(--gutter) 0;
 		text-align: center;
 		pointer-events: none;
 	}
@@ -234,14 +242,14 @@ import { site } from '../../data/site';
 			overflow: visible;
 		}
 
-		.figure {
+		.book,
+		.book-space,
+		.book-foot {
 			display: none;
 		}
 
 		.hello {
-			position: static;
 			align-items: flex-start;
-			height: auto;
 			padding: 0 0 1rem;
 			text-align: left;
 		}

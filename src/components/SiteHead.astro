@@ -36,9 +36,9 @@ const {
 	canonicalPath,
 	themeColor,
 } = Astro.props;
-// The home page says who and what; every other page leads with its own title, and the
-// short name keeps it from being cut off in search results.
-const pageTitle = title ? `${title} | ${site.shortName}` : `${site.title} | ${site.headline}`;
+// The home page says who and what; every other page leads with its own title, so
+// that's the part still showing if a search result cuts it short.
+const pageTitle = title ? `${title} | ${site.name}` : `${site.title} | ${site.headline}`;
 // Link previews show the site's name on its own line, so the title needn't repeat it.
 const shareTitle = title ?? pageTitle;
 const canonicalURL = absoluteUrl(canonicalPath ?? pagePath(Astro.url));

@@ -16,7 +16,7 @@ export default defineConfig({
 	},
 	integrations: [sitemap()],
 	vite: {
-		// The hero's figure loads Three.js (about 540 kB minified, 135 kB gzipped)
+		// The hero's book loads Three.js (about 540 kB minified, 135 kB gzipped)
 		// on its own, after the page has drawn, and only where WebGL can run.
 		build: { chunkSizeWarningLimit: 600 },
 	},
