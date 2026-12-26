@@ -2,8 +2,9 @@
  * The site's base: tokens, a light reset, and the few patterns every page
  * shares (the page width, section rows, entries, links, prose, print).
  *
- * Type: Clash Display Semibold (--font-heading) for headings and titles,
- * Archivo (--font-body) for everything else. Both come from Fontshare through Astro's fonts API.
+ * Type: EB Garamond (--font-book) throughout, like a printed book, from Google
+ * Fonts through Astro's fonts API. Its letters are small for their point size,
+ * so the sizes below run larger than they would for a sans.
  */
 
 :root {
@@ -25,11 +26,11 @@
 	/* The date column of every entry, and the label column of every list. */
 	--when: 10.5rem;
 
-	--text-meta: 0.9375rem;
-	--text-body: 1.0625rem;
-	--text-lead: clamp(1.125rem, 1.03rem + 0.4vw, 1.3125rem);
-	--text-h3: 1.1875rem;
-	--text-h2: clamp(1.75rem, 1.45rem + 1vw, 2.25rem);
+	--text-meta: 1.0625rem;
+	--text-body: 1.25rem;
+	--text-lead: clamp(1.3125rem, 1.22rem + 0.4vw, 1.5rem);
+	--text-h3: 1.4375rem;
+	--text-h2: clamp(2rem, 1.7rem + 1vw, 2.5rem);
 
 	--ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
@@ -79,9 +80,9 @@ html {
 body {
 	margin: 0;
 	color: var(--ink);
-	font-family: var(--font-body), system-ui, sans-serif;
+	font-family: var(--font-book), Georgia, serif;
 	font-size: var(--text-body);
-	line-height: 1.6;
+	line-height: 1.5;
 	font-kerning: normal;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
@@ -335,12 +336,9 @@ strong {
 }
 
 .section-title {
-	font-family: var(--font-heading), system-ui, sans-serif;
 	font-size: var(--text-h2);
 	font-weight: 600;
 	line-height: 1.05;
-	letter-spacing: 0;
-	word-spacing: 0.06em;
 }
 
 @media (min-width: 60rem) {
@@ -357,7 +355,6 @@ strong {
 /* A heading inside a section that holds two lists (Awards, Certificates). */
 .sub-title {
 	margin-bottom: 1.25rem;
-	font-family: var(--font-heading), system-ui, sans-serif;
 	font-size: var(--text-h3);
 	font-weight: 600;
 	line-height: 1.35;
@@ -407,12 +404,9 @@ strong {
 }
 
 .entry-title {
-	font-family: var(--font-heading), system-ui, sans-serif;
 	font-size: var(--text-h3);
 	font-weight: 600;
 	line-height: 1.35;
-	letter-spacing: 0;
-	word-spacing: 0.06em;
 }
 
 .entry-sub {
@@ -442,6 +436,13 @@ strong {
 
 .entry-points li::marker {
 	color: var(--muted);
+}
+
+/* On phones the margin is too narrow to hang them in. */
+@media (max-width: 39.99rem) {
+	.entry-points {
+		padding-left: 1.1em;
+	}
 }
 
 .entry-tags {
@@ -492,8 +493,8 @@ strong {
 
 .prose {
 	max-width: 65ch;
-	font-size: 1.125rem;
-	line-height: 1.7;
+	font-size: 1.3125rem;
+	line-height: 1.55;
 }
 
 .prose > * + * {
@@ -502,12 +503,9 @@ strong {
 
 .prose h2 {
 	margin-top: 2.25em;
-	font-family: var(--font-heading), system-ui, sans-serif;
-	font-size: clamp(1.4375rem, 1.3rem + 0.5vw, 1.6875rem);
+	font-size: clamp(1.625rem, 1.49rem + 0.5vw, 1.875rem);
 	font-weight: 600;
 	line-height: 1.15;
-	letter-spacing: 0;
-	word-spacing: 0.06em;
 }
 
 .prose h2 + * {
@@ -531,10 +529,10 @@ strong {
 
 @media print {
 	:root {
-		--text-body: 10.5pt;
-		--text-meta: 9.5pt;
-		--text-h3: 11pt;
-		--text-h2: 16pt;
+		--text-body: 11.5pt;
+		--text-meta: 10.5pt;
+		--text-h3: 12.5pt;
+		--text-h2: 17pt;
 		--when: 7.5rem;
 	}
 
