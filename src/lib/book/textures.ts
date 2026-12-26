@@ -1,9 +1,9 @@
 /**
  * Everything printed, tooled or marbled on the book, drawn to canvases at
- * start-up: no image files. The leather carries three maps from one piece of
- * artwork, so the gilt is a real metal that catches the light as the book turns.
+ * start-up: no image files. The leather's colour, shine and relief come from one
+ * piece of artwork, so the gilt is a real metal that catches the light as the book turns.
  */
-import { CanvasTexture, NoColorSpace, RepeatWrapping, SRGBColorSpace, type Texture } from 'three';
+import { CanvasTexture, DataTexture, NoColorSpace, RepeatWrapping, SRGBColorSpace, type Texture } from 'three';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -24,6 +24,23 @@ function texture(ctx: Ctx, colour = true): Texture {
 	const map = new CanvasTexture(ctx.canvas);
 	map.colorSpace = colour ? SRGBColorSpace : NoColorSpace;
 	map.anisotropy = 8;
+	// Once it's on the GPU the canvas has done its job. They're several MB each, and
+	// phones only allow a page so much canvas.
+	map.onUpdate = () => {
+		ctx.canvas.width = ctx.canvas.height = 0;
+		map.onUpdate = null;
+	};
+	return map;
+}
+
+/** Lets the browser handle input and paint before the next piece of drawing. */
+export type Breathe = () => Promise<void>;
+
+/** One white pixel: stands in for a map that's yet to be drawn, or lets a plain colour share a mapped material's shader. */
+export function whiteTexture(): Texture {
+	const map = new DataTexture(new Uint8Array(4).fill(255));
+	map.colorSpace = SRGBColorSpace;
+	map.needsUpdate = true;
 	return map;
 }
 
@@ -57,6 +74,8 @@ function grainTile() {
 	const points = Array.from({ length: cells * cells }, () => [rand(), rand()]);
 	const ctx = canvas(size, size);
 	const image = ctx.createImageData(size, size);
+	const { data } = image;
+	data.fill(255);
 	for (let y = 0; y < size; y++) {
 		for (let x = 0; x < size; x++) {
 			const u = (x / size) * cells;
@@ -68,13 +87,18 @@ function grainTile() {
 					const cx = Math.floor(u) + i;
 					const cy = Math.floor(v) + j;
 					const p = points[((cy + cells) % cells) * cells + ((cx + cells) % cells)];
-					const d = Math.hypot(cx + p[0] - u, cy + p[1] - v);
-					if (d < near) [near, next] = [d, near];
-					else if (d < next) next = d;
+					const dx = cx + p[0] - u;
+					const dy = cy + p[1] - v;
+					const d = Math.sqrt(dx * dx + dy * dy);
+					if (d < near) {
+						next = near;
+						near = d;
+					} else if (d < next) next = d;
 				}
 			}
 			const level = 95 + 150 * Math.min(1, (next - near) * 2.4);
-			image.data.set([level, level, level, 255], (y * size + x) * 4);
+			const at = (y * size + x) * 4;
+			data[at] = data[at + 1] = data[at + 2] = level;
 		}
 	}
 	ctx.putImageData(image, 0, 0);
@@ -83,9 +107,8 @@ function grainTile() {
 
 export interface LeatherMaps {
 	map: Texture;
-	/** Roughness in green and metalness in blue, as Three.js reads them. */
+	/** Relief in red, roughness in green and metalness in blue, as Three.js reads them. */
 	surface: Texture;
-	bump: Texture;
 }
 
 /** Turns gilt artwork, drawn in any opaque colour, into the maps for a piece of leather. */
@@ -129,18 +152,21 @@ function leather(w: number, h: number, grain: HTMLCanvasElement, art: (ctx: Ctx)
 	shade?.(map);
 	map.drawImage(tinted(GOLD), 0, 0);
 
+	// One texture for all three: the grain, kept to the red channel, over an even green.
 	const surface = canvas(w, h);
+	surface.fillStyle = surface.createPattern(grain, 'repeat')!;
+	surface.fillRect(0, 0, w, h);
+	surface.globalCompositeOperation = 'multiply';
+	surface.fillStyle = 'rgb(255 0 0)';
+	surface.fillRect(0, 0, w, h);
+	surface.globalCompositeOperation = 'lighter';
 	surface.fillStyle = 'rgb(0 150 0)';
 	surface.fillRect(0, 0, w, h);
-	surface.drawImage(tinted('rgb(0 92 140)'), 0, 0);
-
-	const bump = canvas(w, h);
-	bump.fillStyle = bump.createPattern(grain, 'repeat')!;
-	bump.fillRect(0, 0, w, h);
+	surface.globalCompositeOperation = 'source-over';
 	// The tooling is pressed in, and smooth.
-	bump.drawImage(tinted('rgb(150 150 150)'), 0, 0);
+	surface.drawImage(tinted('rgb(150 92 140)'), 0, 0);
 
-	return { map: texture(map), surface: texture(surface, false), bump: texture(bump, false) };
+	return { map: texture(map), surface: texture(surface, false) };
 }
 
 // --- Ornament ----------------------------------------------------------------
@@ -295,8 +321,9 @@ export interface BookText {
 const COVER_W = 1024;
 const COVER_H = 1463;
 
-export function coverMaps(font: Font, text: BookText) {
+export async function coverMaps(font: Font, text: BookText, breathe: Breathe) {
 	const grain = grainTile();
+	await breathe();
 	/** The crease the board folds along, beside the spine. */
 	const hinge = (x: number) => (ctx: Ctx) => {
 		const crease = ctx.createLinearGradient(x - 20, 0, x + 20, 0);
@@ -322,6 +349,7 @@ export function coverMaps(font: Font, text: BookText) {
 		},
 		hinge(28),
 	);
+	await breathe();
 
 	const back = leather(
 		COVER_W,
@@ -334,6 +362,7 @@ export function coverMaps(font: Font, text: BookText) {
 		},
 		hinge(COVER_W - 28),
 	);
+	await breathe();
 
 	const w = 440;
 	const spine = leather(w, COVER_H, grain, (ctx) => {
@@ -358,11 +387,13 @@ export function coverMaps(font: Font, text: BookText) {
 export const SPINE_BANDS = [0.2, 0.41, 0.6, 0.79];
 
 /** Marbled endpaper: bands of colour combed through each other. */
-export function marbledTexture(): Texture {
+export async function marbledTexture(breathe: Breathe): Promise<Texture> {
 	const w = 480;
 	const h = 685;
 	const ctx = canvas(w, h);
 	const image = ctx.createImageData(w, h);
+	const { data } = image;
+	data.fill(255);
 	const inks = [
 		[108, 38, 26],
 		[186, 112, 56],
@@ -372,6 +403,7 @@ export function marbledTexture(): Texture {
 		[222, 178, 104],
 	];
 	for (let y = 0; y < h; y++) {
+		if (y % 60 === 59) await breathe();
 		for (let x = 0; x < w; x++) {
 			const u = x / 36;
 			const v = y / 36;
@@ -381,7 +413,8 @@ export function marbledTexture(): Texture {
 			const ink = inks[Math.floor(t) % inks.length];
 			// A dark vein where two inks meet.
 			const edge = 0.72 + 0.28 * Math.min(1, Math.min(t % 1, 1 - (t % 1)) * 7);
-			image.data.set([ink[0] * edge, ink[1] * edge, ink[2] * edge, 255], (y * w + x) * 4);
+			const at = (y * w + x) * 4;
+			for (let i = 0; i < 3; i++) data[at + i] = ink[i] * edge;
 		}
 	}
 	ctx.putImageData(image, 0, 0);

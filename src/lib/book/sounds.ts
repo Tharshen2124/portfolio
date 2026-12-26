@@ -21,16 +21,6 @@ export function bookSounds() {
 	const clips = new Map<Name, AudioBuffer>();
 	let output: AudioContext | undefined;
 
-	// Fetched and decoded ahead of time, so the first page is on cue. An offline
-	// context may do that before a click; if any of it fails, the book is just silent.
-	for (const name of Object.keys(FILES) as Name[]) {
-		fetch(FILES[name][0])
-			.then((response) => response.arrayBuffer())
-			.then((data) => new OfflineAudioContext(1, 1, 48000).decodeAudioData(data))
-			.then((clip) => clips.set(name, clip))
-			.catch(() => {});
-	}
-
 	function play(name: Name, rate = 1) {
 		const clip = clips.get(name);
 		if (!clip || output?.state !== 'running') return;
@@ -44,6 +34,19 @@ export function bookSounds() {
 	}
 
 	return {
+		/**
+		 * Fetches and decodes ahead of time, so the first page is on cue. An offline
+		 * context may do that before a click; if any of it fails, the book is just silent.
+		 */
+		load() {
+			for (const name of Object.keys(FILES) as Name[]) {
+				fetch(FILES[name][0])
+					.then((response) => response.arrayBuffer())
+					.then((data) => new OfflineAudioContext(1, 1, 48000).decodeAudioData(data))
+					.then((clip) => clips.set(name, clip))
+					.catch(() => {});
+			}
+		},
 		/** Browsers only allow sound after a click or a key press: call this from one. */
 		unlock() {
 			try {
