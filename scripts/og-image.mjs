@@ -2,7 +2,7 @@
 // card, laid out side by side with big text so it reads at thumbnail size. Start the dev server first: `astro dev --background`.
 //
 // Drives headless Chrome over the DevTools protocol so it can ask for reduced
-// motion (the figure is drawn in place, with no rise), wait until the figure
+// motion (the book is drawn in place, with no rise), wait until the book
 // has drawn, and hide the site header and Astro's dev toolbar before the shot.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -32,9 +32,6 @@ const browser = spawn(
 		'--headless=new',
 		`--remote-debugging-port=${port}`,
 		`--user-data-dir=${profile}`,
-		// WebGL for the figure, drawn on the CPU so it works with no GPU.
-		'--use-angle=swiftshader',
-		'--enable-unsafe-swiftshader',
 		'--hide-scrollbars',
 		'--no-first-run',
 		'about:blank',
@@ -77,17 +74,17 @@ try {
 	let state;
 	for (let i = 0; i < 60 && state !== 'ready' && state !== 'fallback'; i++) {
 		await sleep(250);
-		state = await evaluate(`document.querySelector('[data-figure]')?.dataset.state`);
+		state = await evaluate(`document.querySelector('[data-book]')?.dataset.state`);
 	}
-	if (state !== 'ready') console.warn(`The figure is "${state}", not drawn in 3D; shooting it anyway.`);
-	// The card is the hero alone, its text on the left and the figure on the right,
+	if (state !== 'ready') console.warn(`The book is "${state}", not drawn in 3D; shooting it anyway.`);
+	// The card is the hero alone, its text on the left and the book on the right,
 	// with only the first sentence of the line under the title.
-	// The figure re-frames itself when its host changes size.
+	// The book re-frames itself when its space changes size.
 	await evaluate(`(() => {
 		const style = document.createElement('style');
 		style.textContent = '.site-header { display: none !important; } .hero { margin-top: 0 !important; min-height: 100svh !important; }'
-			+ '.hero .figure { inset: -180px -60px 0 540px; }'
-			+ '.hero .hello { inset: 0 auto 0 72px; width: 640px; height: 100%; padding: 0; align-items: flex-start; justify-content: center; text-align: left; }'
+			+ '.hero .book-space { position: absolute; inset: 0 30px 0 640px; } .hero .book-foot { display: none; }'
+			+ '.hero .hello { position: absolute; inset: 0 auto 0 72px; width: 640px; height: 100%; padding: 0; align-items: flex-start; justify-content: center; text-align: left; }'
 			+ '.hero .hello-title { max-width: none; font-size: 112px; }'
 			+ '.hero .hello-lede { max-width: 520px; margin-top: 32px; font-size: 42px; line-height: 1.25; }';
 		document.head.append(style);
@@ -104,5 +101,5 @@ try {
 } finally {
 	browser.kill();
 	await sleep(300);
-	rmSync(profile, { recursive: true, force: true });
+	rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }

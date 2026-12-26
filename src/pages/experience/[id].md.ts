@@ -1,3 +1,4 @@
+import { site } from '../../data/site';
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { getExperience, hasWriteup, type Experience } from '../../lib/experience';
 import { formatRange } from '../../lib/format';
@@ -16,6 +17,7 @@ export const GET: APIRoute<{ entry: Experience }> = ({ props: { entry } }) => {
 		entry.data;
 
 	const details = [
+		`- Name: ${site.name}`,
 		`- Role: ${role}, ${organization}`,
 		`- Dates: ${formatRange(startDate, endDate)}`,
 		location && `- Location: ${location}`,

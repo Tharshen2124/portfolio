@@ -100,7 +100,7 @@ export const previewImage: PreviewImage = {
 	url: absoluteUrl(card.src),
 	width: card.width,
 	height: card.height,
-	alt: '“Hi! I’m Tharshen.” and “Backend software engineer at CARSOME”, beside a glowing brown figure',
+	alt: `“Hi! I’m ${site.shortName}.” and “Backend software engineer at ${site.employer.name}”, beside a leather-bound book by ${site.name}`,
 };
 
 /** A photo cropped to the link-preview shape (1.91:1), as a JPEG every app can read. Never enlarged. */
