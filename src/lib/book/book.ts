@@ -1,14 +1,16 @@
 /**
  * The hero's floating book: a leather-bound volume that turns when dragged, and
  * opens at its one written page when clicked. All of it is built here and in
- * the two files beside this one; there are no model or image files.
+ * the files beside this one; there are no model or image files.
+ *
+ * The closed book comes first. Its insides are drawn once it's on screen, as
+ * nobody sees them until it's opened.
  */
 import {
 	AmbientLight,
 	BackSide,
 	BoxGeometry,
 	DirectionalLight,
-	DoubleSide,
 	FrontSide,
 	Group,
 	Mesh,
@@ -18,15 +20,15 @@ import {
 	PCFShadowMap,
 	PerspectiveCamera,
 	PlaneGeometry,
-	PMREMGenerator,
 	Raycaster,
 	Scene,
 	Vector2,
 	WebGLRenderer,
 	type BufferGeometry,
 	type Material,
+	type Object3D,
+	type Texture,
 } from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
 	bendLeaf,
 	blockGeometry,
@@ -39,6 +41,7 @@ import {
 	spineCapGeometry,
 	spineGeometry,
 } from './geometry';
+import { roomLight } from './light';
 import { bookSounds } from './sounds';
 import {
 	blankTexture,
@@ -49,6 +52,7 @@ import {
 	pageEdgeTexture,
 	quoteTexture,
 	shadowTexture,
+	whiteTexture,
 	type BookText,
 	type LeatherMaps,
 } from './textures';
@@ -75,6 +79,11 @@ const LEAF_TURN = 0.57;
 /** A press that moves less than this many pixels is a click. */
 const CLICK_SLOP = 6;
 
+/** Left alone, the book drifts by less than a pixel a frame: 30 frames a second is plenty. */
+const CALM_FRAME_MS = 30;
+/** How long after the pointer moves it goes on drawing every frame. */
+const STIR_MS = 800;
+
 const clamp = (x: number, min: number, max: number) => Math.min(max, Math.max(min, x));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const ease = (x: number) => {
@@ -95,6 +104,12 @@ function follow(s: Spring, target: number, dt: number, stiffness = 42, damping =
 
 /** Lets the browser handle input and paint before the next piece of set-up. */
 const breathe = () => new Promise<void>((resolve) => setTimeout(resolve));
+/** The same, but waits for a gap between frames, for work that can happen any time. */
+const idle = () =>
+	new Promise<void>((resolve) => {
+		if ('requestIdleCallback' in window) requestIdleCallback(() => resolve(), { timeout: 200 });
+		else setTimeout(resolve, 16);
+	});
 
 export interface BookElements {
 	/** Holds the canvas, and gets `data-state`: `ready` once drawn, `fallback` if it can't be. */
@@ -115,15 +130,19 @@ export async function mountBook(elements: BookElements, context: WebGL2Rendering
 	renderer.toneMapping = NeutralToneMapping;
 	renderer.shadowMap.enabled = true;
 	renderer.shadowMap.type = PCFShadowMap;
+	// Three.js reads every shader's log on its first use, which stalls the page. The
+	// check after compiling asks only whether each one linked.
+	renderer.debug.checkShaderErrors = false;
 
 	const scene = new Scene();
 	const camera = new PerspectiveCamera(FOV, 1, 1, 100);
 
 	// A lit room for the gilt to reflect, and one warm lamp over the reader's shoulder.
-	const pmrem = new PMREMGenerator(renderer);
-	scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
+	const light = roomLight();
+	const loading = Promise.all([loadFont(), light.loaded]);
+	loading.catch(() => {}); // Awaited, and dealt with, further down.
+	scene.environment = light.texture;
 	scene.environmentIntensity = 0.55;
-	pmrem.dispose();
 	const lamp = new DirectionalLight('#fff0d8', 2.1);
 	lamp.position.set(-3, 5, 7);
 	lamp.castShadow = true;
@@ -135,21 +154,26 @@ export async function mountBook(elements: BookElements, context: WebGL2Rendering
 	scene.add(lamp, new AmbientLight('#fff1dc', 0.55));
 	await breathe();
 
-	// --- Build
+	// --- Build. Every map starts as one white pixel, so the shaders can compile, away
+	// from this thread, while the real ones are drawn. A shader depends on which maps
+	// a material has and which side it shows, so the materials keep to few kinds.
 
-	const font = await loadFont();
-	const covers = coverMaps(font, text);
-	await breathe();
-
-	const leather = ({ map, surface, bump }: LeatherMaps) =>
+	const white = whiteTexture();
+	const leather = () =>
 		new MeshStandardMaterial({
-			map,
-			roughnessMap: surface,
-			metalnessMap: surface,
+			map: white,
+			roughnessMap: white,
+			metalnessMap: white,
 			metalness: 1,
-			bumpMap: bump,
+			bumpMap: white,
 			bumpScale: 1.6,
 		});
+	const tool = (material: MeshStandardMaterial, { map, surface }: LeatherMaps) => {
+		material.map = map;
+		material.roughnessMap = material.metalnessMap = material.bumpMap = surface;
+	};
+	const plain = (roughness: number, color = '#fff', side: typeof FrontSide | typeof BackSide = FrontSide) =>
+		new MeshStandardMaterial({ map: white, color, roughness, side });
 	const mesh = (geometry: BufferGeometry, material: Material) => {
 		const m = new Mesh(geometry, material);
 		m.castShadow = m.receiveShadow = true;
@@ -161,19 +185,22 @@ export async function mountBook(elements: BookElements, context: WebGL2Rendering
 
 	const frontCover = new Group();
 	frontCover.position.z = DEPTH / 2;
+	const marbledPaper = plain(0.6);
 	const marbled = mesh(
 		new PlaneGeometry(PAGE.w, PAGE.h).rotateY(Math.PI).translate(PAGE.w / 2 + 0.02, 0, -0.003),
-		new MeshStandardMaterial({ map: marbledTexture(), roughness: 0.6 }),
+		marbledPaper,
 	);
-	frontCover.add(mesh(boardGeometry(), leather(covers.front)), marbled);
+	const frontLeather = leather();
+	frontCover.add(mesh(boardGeometry(), frontLeather), marbled);
 
-	const backCover = mesh(boardGeometry(true).scale(1, 1, -1), leather(covers.back));
+	const backLeather = leather();
+	const backCover = mesh(boardGeometry(true).scale(1, 1, -1), backLeather);
 	backCover.position.z = -DEPTH / 2;
 	// Mirroring in z turned its triangles inside out.
 	flip(backCover.geometry);
 
-	const spineLeather = leather(covers.spine);
-	const cap = mesh(spineCapGeometry(), new MeshStandardMaterial({ color: '#43190f', roughness: 0.7 }));
+	const spineLeather = leather();
+	const cap = mesh(spineCapGeometry(), plain(0.7, '#43190f'));
 	// Hinged on the back cover, so it can fold down behind the pages.
 	const spine = new Group();
 	spine.position.z = -DEPTH / 2 - COVER.thick;
@@ -186,38 +213,45 @@ export async function mountBook(elements: BookElements, context: WebGL2Rendering
 
 	const blockDepth = DEPTH - 0.03;
 	const top = blockDepth / 2;
-	volume.add(mesh(blockGeometry(blockDepth), new MeshStandardMaterial({ map: pageEdgeTexture(), roughness: 0.9 })));
+	const pageEdges = plain(0.9);
+	volume.add(mesh(blockGeometry(blockDepth), pageEdges));
 
-	const paper = (map: MeshStandardMaterial['map'], side: typeof FrontSide | typeof BackSide = FrontSide) =>
-		new MeshStandardMaterial({ map, roughness: 0.92, side });
-	const quotePage = mesh(
-		new PlaneGeometry(PAGE.w, PAGE.h).translate(PAGE.w / 2, 0, top + 0.001),
-		paper(quoteTexture(font, text.quote)),
-	);
+	const written = plain(0.92);
+	const quotePage = mesh(new PlaneGeometry(PAGE.w, PAGE.h).translate(PAGE.w / 2, 0, top + 0.001), written);
 	volume.add(quotePage);
 
-	const blank = blankTexture();
+	const blankRecto = plain(0.92);
+	const blankVerso = plain(0.92, '#fff', BackSide);
+	const frontispiece = plain(0.92, '#fff', BackSide);
+	/** What can't be seen while the book is shut, so isn't drawn then. */
+	const insides: Object3D[] = [marbled, quotePage];
 	const leaves = Array.from({ length: LEAVES }, (_, i) => {
 		const geometry = leafGeometry();
-		const last = i === LEAVES - 1;
-		const recto = mesh(geometry, paper(blank));
-		const verso = mesh(geometry, paper(last ? frontispieceTexture() : blank, BackSide));
+		const recto = mesh(geometry, blankRecto);
+		const verso = mesh(geometry, i === LEAVES - 1 ? frontispiece : blankVerso);
 		verso.castShadow = false;
-		// The geometry moves every frame; skip keeping its bounds up to date.
+		// The geometry moves as it turns; skip keeping its bounds up to date.
 		recto.frustumCulled = verso.frustumCulled = false;
 		const leaf = new Group();
 		leaf.position.z = top + 0.002 * (LEAVES - i + 1);
 		leaf.add(recto, verso);
 		volume.add(leaf);
-		return geometry;
+		insides.push(leaf);
+		return { geometry, turn: NaN };
 	});
 
-	const ribbon = mesh(ribbonGeometry(), new MeshStandardMaterial({ color: '#98291b', roughness: 0.85, side: DoubleSide }));
+	const ribbonStrip = ribbonGeometry();
+	const ribbon = new Group();
+	const ribbonBack = mesh(ribbonStrip, plain(0.85, '#98291b', BackSide));
+	ribbonBack.castShadow = false;
+	ribbon.add(mesh(ribbonStrip, plain(0.85, '#98291b')), ribbonBack);
 	ribbon.position.set(0.42, -PAGE.h / 2 + 0.02, 0.05);
 	volume.add(ribbon);
 
+	const shadowMaterial = new MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false, toneMapped: false });
+
 	/** An unseen box round the book that the pointer is tested against. */
-	const target = new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicMaterial());
+	const target = new Mesh(new BoxGeometry(1, 1, 1), shadowMaterial);
 	target.visible = false;
 	volume.add(target);
 
@@ -226,13 +260,37 @@ export async function mountBook(elements: BookElements, context: WebGL2Rendering
 	book.add(volume);
 	scene.add(book);
 
-	const shadow = new Mesh(
-		new PlaneGeometry(1, 1),
-		new MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false, toneMapped: false }),
-	);
+	const shadow = new Mesh(new PlaneGeometry(1, 1), shadowMaterial);
 	shadow.position.set(0, -1.98, -1.5);
 	shadow.renderOrder = -1;
 	scene.add(shadow);
+
+	const compiled = renderer.compileAsync(scene, camera);
+	await breathe();
+	const [font] = await loading;
+	const covers = await coverMaps(font, text, breathe);
+	tool(frontLeather, covers.front);
+	tool(backLeather, covers.back);
+	tool(spineLeather, covers.spine);
+	pageEdges.map = pageEdgeTexture();
+
+	/** Whether the insides are drawn. Until they are, the book stays shut. */
+	let printed = false;
+	async function print() {
+		const show = async (map: Texture, ...materials: MeshStandardMaterial[]) => {
+			await idle();
+			renderer.initTexture(map);
+			for (const material of materials) material.map = map;
+			await idle();
+		};
+		await idle();
+		await show(quoteTexture(font, text.quote), written);
+		await show(blankTexture(), blankRecto, blankVerso);
+		await show(frontispieceTexture(), frontispiece);
+		await show(await marbledTexture(idle), marbledPaper);
+		printed = true;
+		wake();
+	}
 
 	// --- Framing: the closed book fills the space it's given; the canvas is the whole hero.
 
@@ -395,6 +453,7 @@ export async function mountBook(elements: BookElements, context: WebGL2Rendering
 			if (e.pointerType !== 'mouse') return;
 			lean.x = (e.clientX / window.innerWidth) * 2 - 1;
 			lean.y = (e.clientY / window.innerHeight) * 2 - 1;
+			stirred = performance.now();
 		},
 		{ passive: true },
 	);
@@ -417,22 +476,24 @@ export async function mountBook(elements: BookElements, context: WebGL2Rendering
 
 	// --- Animation
 
+	let opacity = -1;
+
 	function tick(dt: number) {
 		const still = reducedQuery.matches;
 		time += dt;
 		const t = still ? 0 : time;
 
-		const goal = open ? 1 : 0;
+		const goal = open && printed ? 1 : 0;
 		const before = openness;
 		if (still) {
 			// It jumps straight there: one sound, not all of them at once.
 			if (openness !== goal) {
-				if (open) sounds.page(0);
+				if (goal) sounds.page(0);
 				else sounds.close();
 			}
 			openness = goal;
 		} else {
-			openness = clamp(openness + (open ? dt / OPEN_SECONDS : -dt / CLOSE_SECONDS), 0, 1);
+			openness = clamp(openness + (goal ? dt / OPEN_SECONDS : -dt / CLOSE_SECONDS), 0, 1);
 			hear(before, openness);
 		}
 		const settled = ease(openness * 1.35);
@@ -456,7 +517,7 @@ export async function mountBook(elements: BookElements, context: WebGL2Rendering
 
 		// Under the pointer, the cover lifts a crack: it can be opened.
 		const facingFront = Math.cos(yaw.x) > 0.3;
-		follow(peek, hovering && !drag && !open && !still && facingFront ? 0.16 : 0, dt, 70, 13);
+		follow(peek, hovering && printed && !drag && !open && !still && facingFront ? 0.16 : 0, dt, 70, 13);
 
 		const rise = still ? 1 : easeOutCubic(clamp((time - 0.1) / 1.8, 0, 1));
 		const bob = 0.055 * Math.sin(t * 1.1) * calm;
@@ -464,12 +525,18 @@ export async function mountBook(elements: BookElements, context: WebGL2Rendering
 		book.rotation.set(pitch.x, yaw.x, REST_ROLL * (1 - settled) + 0.012 * Math.sin(t * 0.7) * calm);
 		book.scale.setScalar(mix(1, view.openScale, settled));
 		volume.position.x = mix(-COVER.w / 2, view.openX, settled);
-		canvas.style.opacity = String(still ? 1 : clamp(time / 0.7, 0, 1));
+		const shown = still ? 1 : clamp(time / 0.7, 0, 1);
+		if (shown !== opacity) canvas.style.opacity = String((opacity = shown));
 
-		frontCover.rotation.y = -(ease(openness / 0.62) * COVER_ANGLE + Math.max(0, peek.x) * (1 - settled));
+		const ajar = ease(openness / 0.62) * COVER_ANGLE + Math.max(0, peek.x) * (1 - settled);
+		frontCover.rotation.y = -ajar;
+		for (const part of insides) part.visible = ajar > 0.001;
 		spine.scale.z = 1 - 0.24 * ease(openness / 0.4);
-		leaves.forEach((geometry, i) => {
-			bendLeaf(geometry, ease((openness - leafStart(i)) / LEAF_TURN), COVER_ANGLE - 0.012 * (i + 1));
+		leaves.forEach((leaf, i) => {
+			const turn = ease((openness - leafStart(i)) / LEAF_TURN);
+			if (turn === leaf.turn) return;
+			leaf.turn = turn;
+			bendLeaf(leaf.geometry, turn, COVER_ANGLE - 0.012 * (i + 1));
 		});
 		ribbon.rotation.z = 0.05 * Math.sin(t * 1.3) - yaw.v * 0.05;
 
@@ -480,7 +547,7 @@ export async function mountBook(elements: BookElements, context: WebGL2Rendering
 		const width = Math.abs(Math.cos(yaw.x)) * COVER.w * (1 + settled) + Math.abs(Math.sin(yaw.x)) * 0.8;
 		shadow.scale.set(width * 1.5, 0.42, 1);
 		shadow.position.x = settled * view.openX * view.openScale;
-		(shadow.material as MeshBasicMaterial).opacity = rise * (0.9 - bob * 3);
+		shadowMaterial.opacity = rise * (0.9 - bob * 3);
 
 		renderer.render(scene, camera);
 	}
@@ -510,9 +577,19 @@ export async function mountBook(elements: BookElements, context: WebGL2Rendering
 	let onScreen = true;
 	let failed = false;
 	let quiet = 0;
+	let stirred = 0;
+
+	/** Whether the book is only drifting: nothing's opening, turning or following the pointer. */
+	const calmed = (now: number) =>
+		time > 2 &&
+		!drag &&
+		openness === (open ? 1 : 0) &&
+		now - stirred > STIR_MS &&
+		Math.max(Math.abs(yaw.v), Math.abs(pitch.v), Math.abs(peek.v)) < 0.1;
 
 	function loop(now: number) {
 		raf = 0;
+		if (now - last < CALM_FRAME_MS && calmed(now)) return schedule();
 		tick(Math.min((now - last) / 1000, 1 / 20));
 		last = now;
 		quiet = reducedQuery.matches && !drag ? quiet + 1 : 0;
@@ -523,6 +600,7 @@ export async function mountBook(elements: BookElements, context: WebGL2Rendering
 	}
 	function wake() {
 		quiet = 0;
+		stirred = performance.now();
 		if (!raf) last = performance.now();
 		schedule();
 	}
@@ -543,13 +621,13 @@ export async function mountBook(elements: BookElements, context: WebGL2Rendering
 		e.preventDefault();
 		fail();
 	});
-	renderer.debug.onShaderError = fail;
 
-	// Compiles the shaders off the main thread where the browser can.
-	await breathe();
 	frame();
-	await renderer.compileAsync(scene, camera);
+	await compiled;
 	if (failed) return;
+	for (const { program } of renderer.info.programs ?? []) {
+		if (!context.getProgramParameter(program as WebGLProgram, context.LINK_STATUS)) return fail();
+	}
 
 	const resize = new ResizeObserver(() => {
 		frame();
@@ -567,5 +645,8 @@ export async function mountBook(elements: BookElements, context: WebGL2Rendering
 
 	update();
 	tick(0);
-	if (!failed) host.dataset.state = 'ready';
+	if (failed) return;
+	host.dataset.state = 'ready';
+	sounds.load();
+	print().catch(fail);
 }
