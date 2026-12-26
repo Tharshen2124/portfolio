@@ -20,25 +20,18 @@ export default defineConfig({
 		// on its own, after the page has drawn, and only where WebGL can run.
 		build: { chunkSizeWarningLimit: 600 },
 	},
-	// A pair from Fontshare (fontshare.com/pairs): Clash Display Semibold for
-	// headings over Archivo Regular for text. Both are variable, so each style is one file.
+	// EB Garamond, a revival of Claude Garamont's 16th-century book type, for headings
+	// and text alike. It's variable, so the upright and the italic are one file each.
 	fonts: [
 		{
-			provider: fontProviders.fontshare(),
-			name: 'Clash Display',
-			cssVariable: '--font-heading',
-			weights: ['200 700'],
-			styles: ['normal'],
-			fallbacks: ['system-ui', 'sans-serif'],
-		},
-		{
-			provider: fontProviders.fontshare(),
-			name: 'Archivo',
-			cssVariable: '--font-body',
-			weights: ['100 900'],
+			provider: fontProviders.google(),
+			name: 'EB Garamond',
+			cssVariable: '--font-book',
+			weights: ['400 800'],
 			// Italic only downloads where a write-up sets something in italics.
 			styles: ['normal', 'italic'],
-			fallbacks: ['system-ui', 'sans-serif'],
+			subsets: ['latin'],
+			fallbacks: ['Georgia', 'serif'],
 		},
 	],
 });

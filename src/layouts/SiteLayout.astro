@@ -18,9 +18,8 @@ const seo = Astro.props;
 <html lang="en">
 	<head>
 		<SiteHead {...seo} themeColor="#f8f1e0" />
-		<Font cssVariable="--font-heading" preload />
 		{/* Italic loads only where a write-up uses it, so only the upright face is preloaded. */}
-		<Font cssVariable="--font-body" preload={[{ style: 'normal' }]} />
+		<Font cssVariable="--font-book" preload={[{ style: 'normal' }]} />
 	</head>
 	<body>
 		<a class="skip-link" href="#main">Skip to content</a>
